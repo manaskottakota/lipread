@@ -30,3 +30,24 @@ def test_forward_backward_and_padding():
     loss.backward()
     assert torch.isfinite(loss)
     assert model.output.weight.grad.abs().sum()>0
+
+def test_prefix_beam_repeated_letters():
+    from lipread.decoder import beam_decode
+    from lipread.text import VOCAB
+    logits=np.full((3,len(VOCAB)),-20.)
+    logits[0,TO_ID["l"]]=0; logits[1,0]=0; logits[2,TO_ID["l"]]=0
+    assert beam_decode(logits)=="ll"
+
+def test_weak_alignment():
+    from lipread.alignment import weak_targets
+    y=weak_targets("0 1000 sil\n1000 3000 hi\n3000 4000 sp\n4000 5000 a\n5000 6000 sil",12)
+    assert len(y)==12 and y[0]==0 and TO_ID["h"] in y and TO_ID[" "] in y
+
+def test_speaker_leakage(tmp_path):
+    import json
+    import pytest
+    from lipread.data import SpeechDataset
+    f=tmp_path/"manifest.jsonl"
+    f.write_text("\n".join(json.dumps({"path":s+".npy","speaker":"x","split":s}) for s in ["train","val"]))
+    with pytest.raises(ValueError,match="Speaker leakage"):
+        SpeechDataset(f,"train")

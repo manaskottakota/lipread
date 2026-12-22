@@ -1,0 +1,962 @@
+[
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbad9n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbae1p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbae2a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbaezs",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbak3n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbak4s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbak5p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbak6a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbaq7n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbaq8s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbaq9p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbarza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbay1n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbay2s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbay3p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbay4a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbe3n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbe4s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbe5p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbe6a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbk7n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbk8s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbk9p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbblza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbr1n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbr2s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbr3p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbbr4a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbby5n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbby6s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbby7p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbby8a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbid5n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbid6s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbid7p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbid8a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbij9n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbik1p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbik2a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbikzs",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbiq3n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbiq4s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbiq5p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbiq6a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbix7n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbix8s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbix9p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbiyza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwe7n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwe8s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwe9p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwfza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwl1n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwl2s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwl3p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwl4a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwr5n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwr6s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwr7p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwr8a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwy9n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwz1p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwz2a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bbwzzs",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgaf7n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgaf8s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgaf9p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgagza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgam1n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgam2s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgam3p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgam4a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgas5n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgas6s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgas7p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgas8a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgaz9n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbaza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbg1n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbg2s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbg3p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbg4a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbm5n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbm6s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbm7p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbm8a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbs9n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbt1p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbt2a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgbtzs",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgif3n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgif4s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgif5p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgif6a",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgil7n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgil8s",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgil9p",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgimza",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgis1n",
+    "split": "train"
+  },
+  {
+    "archive": 14,
+    "alignment_speaker": 15,
+    "clip": "bgis2s",
+    "split": "train"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaf1s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaf2p",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaf3a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbafzn",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbal4n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbal5s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbal6p",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbal7a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbar8n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbar9s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbas1a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaszp",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaz2n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaz3s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaz4p",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbaz5a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbf4n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbf5s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbf6p",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbf7a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbl8n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbl9s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbm1a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbmzp",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbs2n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbs3s",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbs4p",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbs5a",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbz6n",
+    "split": "val"
+  },
+  {
+    "archive": 3,
+    "alignment_speaker": 3,
+    "clip": "bbbz7s",
+    "split": "val"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbac3n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbac4s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbac5p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbac6a",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbai7n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbai8s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbai9p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbajza",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbap1n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbap2s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbap3p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbap4a",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbav5n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbav6s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbav7p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbav8a",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbc7n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbc8s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbc9p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbdza",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbj1n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbj2s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbj3p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbj4a",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbp5n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbp6s",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbp7p",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbp8a",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbv9n",
+    "split": "test"
+  },
+  {
+    "archive": 30,
+    "alignment_speaker": 30,
+    "clip": "bbbx1p",
+    "split": "test"
+  }
+]

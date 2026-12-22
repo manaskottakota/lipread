@@ -94,7 +94,7 @@ def grid_prepare(root,out,speakers,limit=None):
                     print("Skipped",exc,flush=True); continue
                 path=cache/f"s{s}_{k}.npy"
                 np.save(path,crops,allow_pickle=False)
-                rows.append({"path":str(path.relative_to(out)),"text":text,"speaker":s,"split":split,"source":"GRID"})
+                rows.append({"path":str(path.relative_to(out)),"text":text,"speaker":s,"split":split,"source":"GRID","alignment":align[(s,k)].read_text()})
                 count+=1
                 if count%25==0: print(f"s{s}: {count} prepared",flush=True)
             print(f"s{s}: {count} clips ({split})",flush=True)

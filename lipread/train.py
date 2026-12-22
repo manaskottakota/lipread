@@ -24,27 +24,36 @@ def restore(path,device):
     model.load_state_dict(ck["state"])
     return model.to(device).eval(),ck
 
-def loader(manifest,split,batch,workers=0):
-    return DataLoader(SpeechDataset(manifest,split,split=="train"),
+def loader(manifest,split,batch,workers=0,weak=False):
+    return DataLoader(SpeechDataset(manifest,split,split=="train",weak),
                       batch_size=batch,shuffle=split=="train",collate_fn=collate,num_workers=workers)
 
-def run_epoch(model, batches, device, optimizer=None):
+def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0.):
     training=optimizer is not None
     model.train(training)
     criterion=nn.CTCLoss(blank=0,zero_infinity=False)
     refs=[]; hyps=[]; total=0.; n=0
     with torch.set_grad_enabled(training):
-        for x,l,y,yl,txt in batches:
+        for batch in batches:
+            x,l,y,yl,txt=batch[:5]
             x,y=x.to(device),y.to(device)
             if training: optimizer.zero_grad(set_to_none=True)
             logits=model(x,l)
             loss=criterion(logits.log_softmax(-1).transpose(0,1),y,l,yl)
+            if weak_weight and training:
+                ce=nn.functional.cross_entropy(logits.transpose(1,2),batch[5].to(device),ignore_index=-100)
+                loss=loss+weak_weight*ce
             if not torch.isfinite(loss): raise RuntimeError("Non-finite loss: check CTC alignment")
             if training:
                 loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),5)
                 optimizer.step()
-            pred=logits.detach().argmax(-1).cpu()
-            hyps.extend(decode(p[:int(length)]) for p,length in zip(pred,l))
+            if beam_size:
+                from .decoder import beam_decode
+                pred=logits.detach().log_softmax(-1).cpu().numpy()
+                hyps.extend(beam_decode(p[:int(length)],beam_size) for p,length in zip(pred,l))
+            else:
+                pred=logits.detach().argmax(-1).cpu()
+                hyps.extend(decode(p[:int(length)]) for p,length in zip(pred,l))
             refs.extend(txt)
             n+=len(txt); total+=float(loss.detach())*len(txt)
     result=metrics(refs,hyps); result["loss"]=total/n
@@ -58,7 +67,7 @@ def train(args):
         model,_=restore(args.init_checkpoint,device)
     else:
         model=LipReader(args.width,args.hidden).to(device)
-    train_loader=loader(args.manifest,"train",args.batch,args.workers)
+    train_loader=loader(args.manifest,"train",args.batch,args.workers,weak=args.weak_weight>0)
     val_loader=loader(args.manifest,"val",args.batch,args.workers)
     train_speakers={str(r["speaker"]) for r in train_loader.dataset.rows}
     val_speakers={str(r["speaker"]) for r in val_loader.dataset.rows}
@@ -69,7 +78,7 @@ def train(args):
     print(f"{sum(p.numel() for p in model.parameters()):,} parameters on {device}",flush=True)
     for epoch in range(1,args.epochs+1):
         start=time.monotonic()
-        tr=run_epoch(model,train_loader,device,opt)
+        tr=run_epoch(model,train_loader,device,opt,weak_weight=args.weak_weight)
         val=run_epoch(model,val_loader,device)
         entry={"epoch":epoch,"train":tr,"val":val,"seconds":round(time.monotonic()-start,2)}
         history.append(entry); print(json.dumps(entry),flush=True)
@@ -85,6 +94,6 @@ def evaluate(args):
     torch.set_num_threads(args.threads)
     device=device_for(args.device); model,ck=restore(args.checkpoint,device)
     batches=loader(args.manifest,args.split,args.batch)
-    result=run_epoch(model,batches,device)
+    result=run_epoch(model,batches,device,beam_size=args.beam_size)
     print(json.dumps(result,indent=2))
     return result

@@ -17,8 +17,8 @@ pytest -q
 ## Train on GRID
 The [official GRID archive](https://zenodo.org/records/3625687) contains acted, audible speech with transcripts. We use video only, not audio. Its grammar is restricted, so GRID performance is not evidence of open-vocabulary silent dictation.
 ```sh
-lipread download-grid --speakers 14 3 30
-lipread prepare-grid --speakers 14 3 30 --limit 100
+lipread download-grid --speakers 1 3 30
+lipread prepare-grid --speakers 1 3 30 --limit 100
 lipread train --manifest data/grid-prepared/manifest.jsonl --data-kind real --epochs 20
 lipread evaluate --manifest data/grid-prepared/manifest.jsonl --checkpoint runs/grid/best.pt
 ```

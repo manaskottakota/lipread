@@ -6,14 +6,14 @@ import cv2
 import numpy as np
 import torch
 from .train import restore
-from .text import decode
+from .decoder import beam_decode
 from .vision import MouthCropper,preprocess,as_float,FPS
 
 def predict(model,crops):
     inp=torch.from_numpy(as_float(np.asarray(crops))).unsqueeze(0).unsqueeze(2)
     with torch.inference_mode():
         logits=model(inp,torch.tensor([inp.shape[1]]))
-    return decode(logits.argmax(-1)[0])
+    return beam_decode(logits.log_softmax(-1)[0].cpu().numpy())
 
 def load_real(path):
     torch.set_num_threads(4)

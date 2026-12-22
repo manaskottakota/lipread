@@ -9,13 +9,23 @@ from .text import encode
 from .vision import as_float, HEIGHT, WIDTH
 
 class SpeechDataset(Dataset):
-    def __init__(self, manifest, split, augment=False):
+    def __init__(self, manifest, split, augment=False, weak=False):
         manifest=Path(manifest)
         self.root=manifest.parent
         self.rows=[json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
+        speaker_splits={}
+        paths=set()
+        for row in self.rows:
+            speaker=str(row["speaker"]); partition=row["split"]
+            if partition not in {"train","val","test"}: raise ValueError(f"Invalid split: {partition}")
+            if speaker in speaker_splits and speaker_splits[speaker]!=partition: raise ValueError(f"Speaker leakage: {speaker}")
+            speaker_splits[speaker]=partition
+            if row["path"] in paths: raise ValueError(f"Duplicate sample: {row['path']}")
+            paths.add(row["path"])
         self.rows=[r for r in self.rows if r["split"]==split]
         if not self.rows: raise ValueError(f"No {split} examples in {manifest}")
         self.augment=augment
+        self.weak=weak
 
     def __len__(self): return len(self.rows)
 
@@ -31,11 +41,19 @@ class SpeechDataset(Dataset):
         if self.augment:
             if random.random()<.5: a=a[:,:,::-1]
             a=np.clip(a*random.uniform(.85,1.15)+random.uniform(-.1,.1),-1,1)
-        return torch.from_numpy(a.copy()).unsqueeze(1),torch.tensor(y,dtype=torch.long),r["text"]
+        item=(torch.from_numpy(a.copy()).unsqueeze(1),torch.tensor(y,dtype=torch.long),r["text"])
+        if self.weak:
+            from .alignment import weak_targets
+            if "alignment" not in r: raise ValueError("Weak alignment training requires word intervals")
+            return (*item,torch.from_numpy(weak_targets(r["alignment"],len(a))))
+        return item
 
 def collate(batch):
-    frames,labels,texts=zip(*batch)
+    frames,labels,texts=zip(*(item[:3] for item in batch))
     lengths=torch.tensor([len(x) for x in frames],dtype=torch.long)
     target_lengths=torch.tensor([len(y) for y in labels],dtype=torch.long)
-    return (torch.nn.utils.rnn.pad_sequence(frames,batch_first=True),lengths,
+    result=(torch.nn.utils.rnn.pad_sequence(frames,batch_first=True),lengths,
             torch.cat(labels),target_lengths,list(texts))
+    if len(batch[0])==4:
+        return (*result,torch.nn.utils.rnn.pad_sequence([item[3] for item in batch],batch_first=True,padding_value=-100))
+    return result
