@@ -131,4 +131,6 @@ def evaluate(args):
     if lm and not args.beam_size: raise ValueError("--lm requires --beam-size > 0")
     result=run_epoch(model,batches,device,beam_size=args.beam_size,lm=lm,lm_weight=args.lm_weight,length_bonus=args.length_bonus)
     print(json.dumps(result,indent=2))
+    if args.report:
+        path=Path(args.report);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(result,indent=2)+"\n")
     return result

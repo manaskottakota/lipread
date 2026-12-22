@@ -83,8 +83,9 @@ def run_pipeline(args):
     if sum(r["split"]=="train" for r in rows)<args.min_train:raise RuntimeError("Not enough training clips; inspect data prep")
     lm=runs/"grid-lm.json";run("train-lm","--manifest",manifest,"--out",lm)
     words=runs/"grid-words";ctc=runs/"grid-ctc"
-    if not (words/"encoder-init.pt").exists() and not (ctc/"last.pt").exists():
-        run("train-words","--manifest",manifest,"--out",words,"--width",args.width,"--hidden",args.width,"--epochs",args.word_epochs,"--device","cuda","--batch",args.word_batch)
+    if not (ctc/"last.pt").exists():
+        resume=["--resume"] if (words/"word-last.pt").exists() else []
+        run("train-words","--manifest",manifest,"--out",words,"--width",args.width,"--hidden",args.width,"--epochs",args.word_epochs,"--device","cuda","--batch",args.word_batch,"--workers",2,"--amp",*resume)
     def fit(manifest,out,epochs,init,weak):
         last=out/"last.pt"
         if last.exists():
@@ -94,16 +95,25 @@ def run_pipeline(args):
         else:init_flags=["--init-checkpoint",init]
         run("train","--manifest",manifest,"--out",out,"--data-kind","real","--device","cuda","--epochs",epochs,"--batch",args.batch,"--workers",2,"--weak-weight",weak,"--amp",*init_flags)
     fit(manifest,ctc,args.epochs,words/"encoder-init.pt",.4)
-    # Explicit validation comparison; no test-set hyperparameter search.
-    run("evaluate","--manifest",manifest,"--checkpoint",ctc/"best.pt","--split","val","--beam-size",0,"--device","cuda")
-    run("evaluate","--manifest",manifest,"--checkpoint",ctc/"best.pt","--split","val","--beam-size",16,"--lm",lm,"--lm-weight",.15,"--length-bonus",.2,"--device","cuda")
+    def assess(manifest,checkpoint,lm,out):
+        # Compare with and without language context on validation before selecting
+        # the single held-out test evaluation. Results are stored independently.
+        plain=out/"validation-greedy.json";context=out/"validation-lm.json"
+        run("evaluate","--manifest",manifest,"--checkpoint",checkpoint,"--split","val","--beam-size",0,"--device","cuda","--report",plain)
+        context_flags=["--beam-size",16,"--lm",lm,"--lm-weight",.15,"--length-bonus",.2]
+        run("evaluate","--manifest",manifest,"--checkpoint",checkpoint,"--split","val","--device","cuda","--report",context,*context_flags)
+        choose_lm=json.loads(context.read_text())["wer"]<json.loads(plain.read_text())["wer"]
+        (out/"decoder-selection.json").write_text(json.dumps({"lm":choose_lm,"selected_on":"validation"},indent=2))
+        if not (out/"test.json").exists():
+            run("evaluate","--manifest",manifest,"--checkpoint",checkpoint,"--split","test","--device","cuda","--report",out/"test.json",*(context_flags if choose_lm else ["--beam-size",0]))
+    assess(manifest,ctc/"best.pt",lm,ctc)
     if args.silent:
         ssr_root=ssr_download(root/"ssr")
         silent=root/"ssr-prepared";sm=silent/"manifest.jsonl"
         if not sm.exists():run("prepare-ssr","--root",ssr_root,"--out",silent)
         slm=runs/"ssr-lm.json";run("train-lm","--manifest",sm,"--out",slm)
         fit(sm,runs/"ssr-ctc",args.silent_epochs,ctc/"best.pt",0.)
-        run("evaluate","--manifest",sm,"--checkpoint",runs/"ssr-ctc"/"best.pt","--split","val","--beam-size",16,"--lm",slm,"--lm-weight",.15,"--length-bonus",.2,"--device","cuda")
+        assess(sm,runs/"ssr-ctc"/"best.pt",slm,runs/"ssr-ctc")
     print("Run outputs:",runs,flush=True)
 
 def main():
