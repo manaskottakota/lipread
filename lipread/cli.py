@@ -67,8 +67,12 @@ def main():
         from .range_grid import prepare_sample
         print(prepare_sample(args.root,args.out,args.speakers,args.per_speaker,args.workers,args.seed,args.selection))
     elif args.command=="prepare-grid":
-        from .prepare import grid_prepare
-        print(grid_prepare(args.root,args.out,args.speakers,args.limit,args.workers))
+        from .prepare import grid_prepare, NoUsableGridSpeaker
+        try:
+            print(grid_prepare(args.root,args.out,args.speakers,args.limit,args.workers))
+        except NoUsableGridSpeaker as exc:
+            print(str(exc), flush=True)
+            raise SystemExit(42) from exc
     elif args.command=="prepare-ssr":
         from .ssr import prepare_ssr
         prepare_ssr(args.root,args.out,args.limit)
