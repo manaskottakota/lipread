@@ -28,6 +28,8 @@ def main():
     t.add_argument("--lr",type=float,default=.001); t.add_argument("--seed",type=int,default=42)
     t.add_argument("--workers",type=int,default=0); t.add_argument("--threads",type=int,default=4)
     t.add_argument("--device",default="auto"); t.add_argument("--init-checkpoint")
+    t.add_argument("--resume",help="Resume from a last.pt checkpoint containing optimizer state")
+    t.add_argument("--patience",type=int,default=0,help="Stop after this many non-improving validation epochs (0 disables)")
     t.add_argument("--data-kind",choices=["real","synthetic"],required=True)
     e=sub.add_parser("evaluate")
     e.add_argument("--manifest",required=True); e.add_argument("--checkpoint",required=True)

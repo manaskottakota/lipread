@@ -94,3 +94,18 @@ def test_ssr_adapter(tmp_path,monkeypatch):
     rows=[json.loads(x) for x in (out/"manifest.jsonl").read_text().splitlines()]
     assert {r["split"] for r in rows}=={"train","val","test"}
     assert {r["evaluation_scope"] for r in rows}=={"within-speaker"}
+
+def test_resume_training(tmp_path):
+    import json
+    from argparse import Namespace
+    from lipread.train import train
+    for split in ("train","val"):
+        np.save(tmp_path/(split+".npy"),np.zeros((8,48,80),dtype=np.uint8))
+    manifest=tmp_path/"manifest.jsonl"
+    manifest.write_text("\n".join(json.dumps({"path":s+".npy","speaker":s,"split":s,"text":"hi"}) for s in ("train","val")))
+    args=Namespace(seed=1,threads=1,device="cpu",init_checkpoint=None,resume=None,width=32,hidden=32,manifest=str(manifest),batch=1,workers=0,weak_weight=0.,lr=.001,out=str(tmp_path/"run"),epochs=1,patience=0,data_kind="synthetic")
+    train(args)
+    args.resume=str(tmp_path/"run/last.pt");args.epochs=2
+    train(args)
+    history=json.loads((tmp_path/"run/history.json").read_text())
+    assert [r["epoch"] for r in history]==[1,2]

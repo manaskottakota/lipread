@@ -60,3 +60,5 @@ lipread prepare-ssr --root data/ssr-extracted --out data/ssr-prepared
 lipread train --manifest data/ssr-prepared/manifest.jsonl --data-kind real --init-checkpoint runs/grid/best.pt --out runs/ssr
 ```
 SSR contains one speaker. The adapter explicitly labels this as **within-speaker** evaluation, reserves official validation transcripts for final evaluation, and derives a disjoint validation subset from official training utterances. Results cannot establish generalization to unseen speakers. The adapter is implemented but has not yet been tested on the full archive.
+
+For long training jobs, the newer trainer saves optimizer state in `last.pt`. Continue the same run with `lipread train --manifest ... --out runs/grid --data-kind real --resume runs/grid/last.pt --epochs 40` (epochs is the total target). Optional `--patience 8` stops after eight epochs without improvement. This is optimizer-state resume, not bit-identical replay.

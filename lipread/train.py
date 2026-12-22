@@ -1,5 +1,6 @@
 """Train and evaluate with CTC; checkpoint by validation WER."""
 import json
+import hashlib
 from pathlib import Path
 import random
 import time
@@ -63,7 +64,11 @@ def train(args):
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
     device=device_for(args.device)
-    if args.init_checkpoint:
+    if args.resume and args.init_checkpoint:raise ValueError("Choose --resume or --init-checkpoint, not both")
+    if args.resume:
+        model,resume=restore(args.resume,device)
+        if "optimizer" not in resume:raise ValueError("Resume requires a last.pt checkpoint with optimizer state")
+    elif args.init_checkpoint:
         model,_=restore(args.init_checkpoint,device)
     else:
         model=LipReader(args.width,args.hidden).to(device)
@@ -76,20 +81,35 @@ def train(args):
     print(f"Evaluation scope: {scope}",flush=True)
     opt=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.01)
     out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
-    best=(float("inf"),float("inf")); history=[]
+    manifest_sha=hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest()
+    best=(float("inf"),float("inf")); history=[]; start_epoch=1; stale=0
+    if args.resume:
+        if Path(args.resume).resolve().parent!=out.resolve() or not (out/"best.pt").exists():
+            raise ValueError("Resume in the original run directory with its best.pt")
+        if resume.get("manifest_sha")!=manifest_sha:raise ValueError("Resume manifest changed")
+        opt.load_state_dict(resume["optimizer"])
+        history=resume["history"]; start_epoch=resume["epoch"]+1
+        best=tuple(resume["best_score"]);stale=resume.get("stale",0)
+        if args.epochs<start_epoch:raise ValueError("--epochs is the total epoch target; increase it")
+        if resume.get("evaluation_scope")!=scope:raise ValueError("Resume evaluation scope mismatch")
+        if resume.get("data_kind")!=args.data_kind:raise ValueError("Resume data kind mismatch")
     print(f"{sum(p.numel() for p in model.parameters()):,} parameters on {device}",flush=True)
-    for epoch in range(1,args.epochs+1):
+    for epoch in range(start_epoch,args.epochs+1):
         start=time.monotonic()
         tr=run_epoch(model,train_loader,device,opt,weak_weight=args.weak_weight)
         val=run_epoch(model,val_loader,device)
         entry={"epoch":epoch,"train":tr,"val":val,"seconds":round(time.monotonic()-start,2)}
         history.append(entry); print(json.dumps(entry),flush=True)
         ck={"state":model.state_dict(),"config":model.config,"vocab":list(VOCAB),
-            "epoch":epoch,"validation":val,"data_kind":args.data_kind,"evaluation_scope":scope}
-        torch.save(ck,out/"last.pt")
+            "epoch":epoch,"validation":val,"data_kind":args.data_kind,"evaluation_scope":scope,"manifest_sha":manifest_sha}
         score=(val["wer"],val["loss"])
-        if score<best: best=score; torch.save(ck,out/"best.pt")
+        if score<best:
+            best=score;stale=0;torch.save(ck,out/"best.pt")
+        else:stale+=1
+        torch.save({**ck,"optimizer":opt.state_dict(),"history":history,"best_score":list(best),"stale":stale},out/"last.pt")
         (out/"history.json").write_text(json.dumps(history,indent=2)+"\n")
+        if args.patience and stale>=args.patience:
+            print("Early stopping after",epoch,"epochs",flush=True);break
     return out/"best.pt"
 
 def evaluate(args):
