@@ -16,6 +16,9 @@ from .text import normalize,encode
 
 RECORD="https://zenodo.org/api/records/3625687"
 
+class NoUsableGridSpeaker(RuntimeError):
+    """A speaker has no matching or usable clips, not a download/runtime error."""
+
 def download_grid(root,speakers):
     root=Path(root); root.mkdir(parents=True,exist_ok=True)
     with urllib.request.urlopen(RECORD,timeout=60) as r:
@@ -86,7 +89,7 @@ def grid_prepare(root,out,speakers,limit=None,workers=1):
                     sources[p.name]=p
             keys=sorted(set(sources)&{k for speaker,k in align if speaker==s})
             random.Random(17+s).shuffle(keys)
-            if not keys: raise RuntimeError(f"No aligned video sources for speaker {s}")
+            if not keys: raise NoUsableGridSpeaker(f"No aligned video sources for speaker {s}")
             count=0
             def crop_one(k):
                 text=alignment_text(align[(s,k)])
@@ -112,7 +115,7 @@ def grid_prepare(root,out,speakers,limit=None,workers=1):
                         if row is not None and (limit is None or count<limit):
                             rows.append(row);count+=1
                             if count%100==0: print(f"s{s}: {count} prepared",flush=True)
-            if not count:raise RuntimeError(f"No usable clips for speaker {s}")
+            if not count:raise NoUsableGridSpeaker(f"No usable clips for speaker {s}")
             print(f"s{s}: {count} clips ({split})",flush=True)
         temporary=manifest.with_suffix(".tmp")
         temporary.write_text("".join(json.dumps(r)+"\n" for r in rows))
