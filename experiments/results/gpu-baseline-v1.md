@@ -17,3 +17,7 @@ Do not publish raw videos or face crops. Only report measured metrics after a su
 ## First live execution milestone (December 22, 2026)
 
 Verified Kaggle logs at 1043.9 seconds of wall-clock execution: Tesla T4 detected, repository cloned, official GRID archives downloaded, and mouth-crop preparation underway. Speaker 1 completed with 989 training clips; speaker 2 completed with 997. Speaker 4 had reached 200 prepared clips. At least 2,186 clips had been prepared including the in-progress speaker; duplicate log messages were not double-counted. Some clips were rejected by tracking quality checks. No epoch metrics or trained checkpoint were yet visible. The remote job was left running unchanged.
+
+## Next preparation milestone (December 22, 2026)
+
+At 1484.5 seconds, speakers 1, 2 and 4 had completed with 989, 997 and 999 training clips, respectively (2,985 total, excluding duplicate log messages). Speaker 5 preparation was underway. No training epoch or held-out metrics were visible yet.
