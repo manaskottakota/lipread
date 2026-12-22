@@ -1,0 +1,15 @@
+# GPU baseline, version 1
+
+Submitted December 22, 2026 via Kaggle's Save & Run All.
+
+- [Private run and logs](https://www.kaggle.com/code/manaskottakota/lipread-gpu-training?scriptVersionId=386612230)
+- Accelerator requested: GPU T4 x2 (free quota); training currently uses one CUDA device.
+- Internet enabled; no paid resources requested.
+- The notebook clones the project and runs `python -m lipread.gpu_pipeline --root /kaggle/working/lipread-training --purge-downloads --silent`.
+- Target: twelve GRID training speakers and two held-out speakers, up to 14,000 clips, 15 word-pretraining epochs, 30 CTC epochs, validation-based decoder selection, then optional SSR7000 research-only adaptation.
+
+## Observed status at submission
+
+Kaggle accepted the version and showed it queued. This is not a completed training result. The exact checked-out commit, prepared clip count, actual GPU usage, checkpoints, and held-out WER/CER remain unverified until logs and outputs are available.
+
+Do not publish raw videos or face crops. Only report measured metrics after a successful evaluation.
