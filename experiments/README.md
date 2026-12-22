@@ -26,3 +26,15 @@ See the raw epoch logs and evaluation JSON in `results/`.
 
 ## Weak timing supervision follow-up
 Starting with the CTC-only checkpoint, ran another 12 epochs with auxiliary cross-entropy on approximate character targets derived from GRID word boundaries, using `--weak-weight 2 --init-checkpoint runs/pilot/best.pt`. The checkpoint chosen on validation greedy WER and loss scored 99.44% WER, 86.16% CER, 0/30 exact sentences on the held-out beam-decoded evaluation. This is an improvement in CER but still not usable. The final epoch validation CER was 84.19% with greedy decoding. No test result was used for checkpoint selection. Both histories and both checkpoints are preserved.
+
+## Random five-archive experiment
+
+The random-access downloader retrieved 168 usable clips: 105 training (speakers 1, 2, 4), 33 validation (speaker 3), 30 test (speaker 30). Seven requested clips failed due to HTTP 429. All matched their official speaker alignment folder and passed ZIP CRC checks. The exact successful selection is saved in `grid-random-selection.json`.
+
+```sh
+lipread sample-grid --selection experiments/grid-random-selection.json --workers 4
+lipread train-words --manifest data/grid-sampled/manifest.jsonl --out runs/random-words --width 32 --hidden 32 --epochs 18 --threads 5 --batch 32
+lipread evaluate-words --manifest data/grid-sampled/manifest.jsonl --checkpoint runs/random-words/word-best.pt
+```
+
+The word classifier learned 49 classes from 606 annotated training word crops. It attained 14.58% validation top-1 and 41.15% validation top-5; the held-out test scored 8.99% top-1, 34.27% top-5 on 178 covered words (98.89% coverage; all-word accuracy 8.89%). Training accuracy reached 50.33%, indicating strong overfitting. The word boundaries are provided by corpus annotations, so these results do not measure live word segmentation or dictation.
