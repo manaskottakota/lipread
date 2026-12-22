@@ -1,3 +1,39 @@
 # LipRead
 
-A video-only silent dictation research project for macOS. Implementation in progress; no accuracy claims yet.
+A local visual speech recognition research project for silently mouthed dictation on macOS. The speech model is implemented in PyTorch and initialized from random weights, not a pretrained lip-reading model. OpenCV's existing face detector is used only for cropping.
+
+## Architecture
+25 fps grayscale lower-face crops (48×80) → appearance + signed frame-difference channels → spatial CNN → residual dilated temporal convolutions → bidirectional GRU → character CTC. It recognizes character sequences rather than choosing from a fixed command list. The design combines standard neural-network components; it is not a claim of a new research architecture.
+
+## Setup
+Python 3.10–3.13; a GPU is recommended for full training (CUDA); CPU works for development. On macOS use a Python environment with OpenCV GUI support.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+pytest -q
+```
+
+## Train on GRID
+The [official GRID archive](https://zenodo.org/records/3625687) contains acted, audible speech with transcripts. We use video only, not audio. Its grammar is restricted, so GRID performance is not evidence of open-vocabulary silent dictation.
+```sh
+lipread download-grid --speakers 14 3 30
+lipread prepare-grid --speakers 14 3 30 --limit 100
+lipread train --manifest data/grid-prepared/manifest.jsonl --data-kind real --epochs 20
+lipread evaluate --manifest data/grid-prepared/manifest.jsonl --checkpoint runs/grid/best.pt
+```
+Speaker 3 is validation and speaker 30 is test; all other selected speakers are training. Omit --limit and add more speakers (except 21, which has no video) for a meaningful experiment. Track WER, CER and exact match; model selection uses validation WER then validation loss.
+
+## Silent speech and open vocabulary
+Create a UTF-8 JSONL file with one record per clip: `{"video":"clips/a.mp4","text":"the quick brown fox","speaker":"speaker01","split":"train"}`. Use distinct speakers for train/val/test. `lipread prepare-custom clips.jsonl --out data/custom` converts clips. Train with that manifest and optionally `--init-checkpoint runs/grid/best.pt` for fine-tuning. LRS2 and LRW require access agreements; LRS3's original download is no longer served by its publisher. SSR7000 contains silent articulations from a single speaker and uses a noncommercial license; check the applicable terms before obtaining it. Its lip-video subset may be useful for adaptation but is not a multi-speaker benchmark. No dataset or weights from these sources are included.
+
+## Webcam (prototype)
+```sh
+lipread webcam --checkpoint runs/grid/best.pt
+```
+Allow camera access if macOS prompts. SPACE begins/ends a clip, C copies the resulting text on macOS, Q closes. Paste with Cmd+V in the target app. The model is not streaming: inference happens when recording ends. It does not open a microphone, upload frames, or store camera video. Test results are not a promise of real-world silent dictation accuracy. Only use your own face or other consenting participants.
+
+## Attribution
+- GRID: Cooke, Barker, Cunningham, Shao (2006), *An audio-visual corpus for speech perception and automatic speech recognition*, JASA 120(5), 2421–2424; [dataset DOI](https://doi.org/10.5281/zenodo.3625687) (CC BY 4.0).
+- CTC: Graves et al., *Connectionist Temporal Classification*, ICML 2006.
+- OpenCV and PyTorch provide reusable infrastructure. No pretrained speech recognizer or other project's implementation is used.

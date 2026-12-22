@@ -1,0 +1,90 @@
+"""Train and evaluate with CTC; checkpoint by validation WER."""
+import json
+from pathlib import Path
+import random
+import time
+import numpy as np
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
+from .data import SpeechDataset,collate
+from .model import LipReader
+from .text import VOCAB,decode,metrics
+
+def device_for(name):
+    if name!="auto": return torch.device(name)
+    if torch.cuda.is_available(): return torch.device("cuda")
+    # CTC backend is not consistently available on MPS; CPU is the portable default.
+    return torch.device("cpu")
+
+def restore(path,device):
+    ck=torch.load(path,map_location="cpu",weights_only=True)
+    if tuple(ck["vocab"])!=VOCAB: raise ValueError("Checkpoint vocabulary mismatch")
+    model=LipReader(**ck["config"])
+    model.load_state_dict(ck["state"])
+    return model.to(device).eval(),ck
+
+def loader(manifest,split,batch,workers=0):
+    return DataLoader(SpeechDataset(manifest,split,split=="train"),
+                      batch_size=batch,shuffle=split=="train",collate_fn=collate,num_workers=workers)
+
+def run_epoch(model, batches, device, optimizer=None):
+    training=optimizer is not None
+    model.train(training)
+    criterion=nn.CTCLoss(blank=0,zero_infinity=False)
+    refs=[]; hyps=[]; total=0.; n=0
+    with torch.set_grad_enabled(training):
+        for x,l,y,yl,txt in batches:
+            x,y=x.to(device),y.to(device)
+            if training: optimizer.zero_grad(set_to_none=True)
+            logits=model(x,l)
+            loss=criterion(logits.log_softmax(-1).transpose(0,1),y,l,yl)
+            if not torch.isfinite(loss): raise RuntimeError("Non-finite loss: check CTC alignment")
+            if training:
+                loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),5)
+                optimizer.step()
+            pred=logits.detach().argmax(-1).cpu()
+            hyps.extend(decode(p[:int(length)]) for p,length in zip(pred,l))
+            refs.extend(txt)
+            n+=len(txt); total+=float(loss.detach())*len(txt)
+    result=metrics(refs,hyps); result["loss"]=total/n
+    return result
+
+def train(args):
+    random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
+    torch.set_num_threads(args.threads)
+    device=device_for(args.device)
+    if args.init_checkpoint:
+        model,_=restore(args.init_checkpoint,device)
+    else:
+        model=LipReader(args.width,args.hidden).to(device)
+    train_loader=loader(args.manifest,"train",args.batch,args.workers)
+    val_loader=loader(args.manifest,"val",args.batch,args.workers)
+    train_speakers={str(r["speaker"]) for r in train_loader.dataset.rows}
+    val_speakers={str(r["speaker"]) for r in val_loader.dataset.rows}
+    if train_speakers & val_speakers: raise ValueError("Train/validation speaker overlap")
+    opt=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.01)
+    out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
+    best=(float("inf"),float("inf")); history=[]
+    print(f"{sum(p.numel() for p in model.parameters()):,} parameters on {device}",flush=True)
+    for epoch in range(1,args.epochs+1):
+        start=time.monotonic()
+        tr=run_epoch(model,train_loader,device,opt)
+        val=run_epoch(model,val_loader,device)
+        entry={"epoch":epoch,"train":tr,"val":val,"seconds":round(time.monotonic()-start,2)}
+        history.append(entry); print(json.dumps(entry),flush=True)
+        ck={"state":model.state_dict(),"config":model.config,"vocab":list(VOCAB),
+            "epoch":epoch,"validation":val,"data_kind":args.data_kind}
+        torch.save(ck,out/"last.pt")
+        score=(val["wer"],val["loss"])
+        if score<best: best=score; torch.save(ck,out/"best.pt")
+        (out/"history.json").write_text(json.dumps(history,indent=2)+"\n")
+    return out/"best.pt"
+
+def evaluate(args):
+    torch.set_num_threads(args.threads)
+    device=device_for(args.device); model,ck=restore(args.checkpoint,device)
+    batches=loader(args.manifest,args.split,args.batch)
+    result=run_epoch(model,batches,device)
+    print(json.dumps(result,indent=2))
+    return result

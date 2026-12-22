@@ -1,0 +1,56 @@
+import argparse
+
+def main():
+    p=argparse.ArgumentParser(prog="lipread")
+    sub=p.add_subparsers(dest="command",required=True)
+    d=sub.add_parser("download-grid")
+    d.add_argument("--root",default="data/grid")
+    d.add_argument("--speakers",type=int,nargs="+",default=[14,3,30])
+    g=sub.add_parser("prepare-grid")
+    g.add_argument("--root",default="data/grid")
+    g.add_argument("--out",default="data/grid-prepared")
+    g.add_argument("--speakers",type=int,nargs="+",default=[14,3,30])
+    g.add_argument("--limit",type=int)
+    c=sub.add_parser("prepare-custom")
+    c.add_argument("source"); c.add_argument("--out",required=True)
+    t=sub.add_parser("train")
+    t.add_argument("--manifest",required=True); t.add_argument("--out",default="runs/grid")
+    t.add_argument("--epochs",type=int,default=20); t.add_argument("--batch",type=int,default=8)
+    t.add_argument("--width",type=int,default=128); t.add_argument("--hidden",type=int,default=128)
+    t.add_argument("--lr",type=float,default=.001); t.add_argument("--seed",type=int,default=42)
+    t.add_argument("--workers",type=int,default=0); t.add_argument("--threads",type=int,default=4)
+    t.add_argument("--device",default="auto"); t.add_argument("--init-checkpoint")
+    t.add_argument("--data-kind",choices=["real","synthetic"],required=True)
+    e=sub.add_parser("evaluate")
+    e.add_argument("--manifest",required=True); e.add_argument("--checkpoint",required=True)
+    e.add_argument("--split",choices=["val","test"],default="test"); e.add_argument("--batch",type=int,default=8)
+    e.add_argument("--threads",type=int,default=4); e.add_argument("--device",default="auto")
+    i=sub.add_parser("infer")
+    i.add_argument("video"); i.add_argument("--checkpoint",required=True); i.add_argument("--cropped",action="store_true")
+    w=sub.add_parser("webcam")
+    w.add_argument("--checkpoint",required=True); w.add_argument("--camera",type=int,default=0)
+    w.add_argument("--max-seconds",type=float,default=8)
+    args=p.parse_args()
+    if args.command=="download-grid":
+        from .prepare import download_grid
+        download_grid(args.root,args.speakers)
+    elif args.command=="prepare-grid":
+        from .prepare import grid_prepare
+        print(grid_prepare(args.root,args.out,args.speakers,args.limit))
+    elif args.command=="prepare-custom":
+        from .prepare import prepare_custom
+        prepare_custom(args.source,args.out)
+    elif args.command=="train":
+        from .train import train
+        print(train(args))
+    elif args.command=="evaluate":
+        from .train import evaluate
+        evaluate(args)
+    elif args.command=="infer":
+        from .inference import infer_file
+        infer_file(args.video,args.checkpoint,args.cropped)
+    elif args.command=="webcam":
+        from .inference import webcam
+        webcam(args.checkpoint,args.camera,args.max_seconds)
+
+if __name__=="__main__": main()
