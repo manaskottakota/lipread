@@ -51,3 +51,12 @@ This requires HTTP Range support and checks the ZIP checksum of each sampled ent
 ## Restricted single-word baseline
 
 On GRID, use `lipread train-words --manifest data/grid-sampled/manifest.jsonl` to train a word classifier from video-only crops whose boundaries come from dataset annotations. The resulting `encoder-init.pt` can initialize `lipread train --init-checkpoint runs/words/encoder-init.pt` for continuous CTC recognition. Word classification metrics are conditional on known word boundaries and coverage; they are not continuous dictation WER.
+
+### Truly silent speech dataset
+
+[SSR7000 Lightweight Proxies](https://doi.org/10.5281/zenodo.16934924) is a large (~2.49 GB compressed) archive with cropped lip video, tongue ultrasound and aligned text. The adapter uses only lip video and transcripts. The proxy record lists CC BY 4.0, but the original project specifies CC BY-NC 4.0; treat research use as noncommercial until this discrepancy is resolved. After obtaining and safely extracting the archive into a local data directory:
+```sh
+lipread prepare-ssr --root data/ssr-extracted --out data/ssr-prepared
+lipread train --manifest data/ssr-prepared/manifest.jsonl --data-kind real --init-checkpoint runs/grid/best.pt --out runs/ssr
+```
+SSR contains one speaker. The adapter explicitly labels this as **within-speaker** evaluation, reserves official validation transcripts for final evaluation, and derives a disjoint validation subset from official training utterances. Results cannot establish generalization to unseen speakers. The adapter is implemented but has not yet been tested on the full archive.

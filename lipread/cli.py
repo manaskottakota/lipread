@@ -15,6 +15,8 @@ def main():
     g.add_argument("--out",default="data/grid-prepared")
     g.add_argument("--speakers",type=int,nargs="+",default=[1,3,30])
     g.add_argument("--limit",type=int)
+    ss=sub.add_parser("prepare-ssr")
+    ss.add_argument("--root",required=True); ss.add_argument("--out",default="data/ssr-prepared"); ss.add_argument("--limit",type=int)
     c=sub.add_parser("prepare-custom")
     c.add_argument("source"); c.add_argument("--out",required=True)
     t=sub.add_parser("train")
@@ -56,6 +58,9 @@ def main():
     elif args.command=="prepare-grid":
         from .prepare import grid_prepare
         print(grid_prepare(args.root,args.out,args.speakers,args.limit))
+    elif args.command=="prepare-ssr":
+        from .ssr import prepare_ssr
+        prepare_ssr(args.root,args.out,args.limit)
     elif args.command=="prepare-custom":
         from .prepare import prepare_custom
         prepare_custom(args.source,args.out)

@@ -70,3 +70,27 @@ def test_word_model():
     model=WordReader(3,32,32)
     out=model(torch.randn(2,8,1,48,80),torch.tensor([6,8]))
     assert out.shape==(2,3)
+
+def test_within_speaker_scope(tmp_path):
+    import json
+    from lipread.data import SpeechDataset
+    f=tmp_path/"manifest.jsonl"
+    f.write_text("\n".join(json.dumps({"path":s+".npy","speaker":"one","split":s,"split_group":s,"evaluation_scope":"within-speaker"}) for s in ["train","val"]))
+    assert SpeechDataset(f,"train").evaluation_scope=="within-speaker"
+
+def test_ssr_adapter(tmp_path,monkeypatch):
+    import hashlib,json
+    from lipread import ssr
+    root=tmp_path/"ssr";out=tmp_path/"processed"
+    for p in ["splits/train","splits/valid","proxies/lip"]:(root/p).mkdir(parents=True,exist_ok=True)
+    keys=[f"utt{i}" for i in range(100)]
+    train=next(k for k in keys if int(hashlib.sha256(k.encode()).hexdigest()[:8],16)%100>=10)
+    val=next(k for k in keys if int(hashlib.sha256(k.encode()).hexdigest()[:8],16)%100<10)
+    (root/"splits/train/text").write_text(f"{train} hello\n{val} world\n")
+    (root/"splits/valid/text").write_text("heldout silent text\n")
+    for key in [train,val,"heldout"]:(root/"proxies/lip"/(key+".mp4")).touch()
+    monkeypatch.setattr(ssr,"preprocess",lambda p,already_cropped:np.zeros((30,48,80),dtype=np.uint8))
+    ssr.prepare_ssr(root,out)
+    rows=[json.loads(x) for x in (out/"manifest.jsonl").read_text().splitlines()]
+    assert {r["split"] for r in rows}=={"train","val","test"}
+    assert {r["evaluation_scope"] for r in rows}=={"within-speaker"}

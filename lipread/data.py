@@ -13,10 +13,16 @@ class SpeechDataset(Dataset):
         manifest=Path(manifest)
         self.root=manifest.parent
         self.rows=[json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
+        scopes={r.get("evaluation_scope","speaker-disjoint") for r in self.rows}
+        if len(scopes)!=1 or not scopes.issubset({"speaker-disjoint","within-speaker"}): raise ValueError("Conflicting or unknown evaluation scopes")
+        self.evaluation_scope=scopes.pop()
         speaker_splits={}
         paths=set()
         for row in self.rows:
             speaker=str(row["speaker"]); partition=row["split"]
+            if self.evaluation_scope=="within-speaker":
+                if not row.get("split_group"):raise ValueError("Within-speaker data requires explicit split_group")
+                speaker=str(row["split_group"])
             if partition not in {"train","val","test"}: raise ValueError(f"Invalid split: {partition}")
             if speaker in speaker_splits and speaker_splits[speaker]!=partition: raise ValueError(f"Speaker leakage: {speaker}")
             speaker_splits[speaker]=partition

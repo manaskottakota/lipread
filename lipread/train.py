@@ -71,7 +71,9 @@ def train(args):
     val_loader=loader(args.manifest,"val",args.batch,args.workers)
     train_speakers={str(r["speaker"]) for r in train_loader.dataset.rows}
     val_speakers={str(r["speaker"]) for r in val_loader.dataset.rows}
-    if train_speakers & val_speakers: raise ValueError("Train/validation speaker overlap")
+    scope=train_loader.dataset.evaluation_scope
+    if scope=="speaker-disjoint" and train_speakers & val_speakers: raise ValueError("Train/validation speaker overlap")
+    print(f"Evaluation scope: {scope}",flush=True)
     opt=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.01)
     out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
     best=(float("inf"),float("inf")); history=[]
@@ -83,7 +85,7 @@ def train(args):
         entry={"epoch":epoch,"train":tr,"val":val,"seconds":round(time.monotonic()-start,2)}
         history.append(entry); print(json.dumps(entry),flush=True)
         ck={"state":model.state_dict(),"config":model.config,"vocab":list(VOCAB),
-            "epoch":epoch,"validation":val,"data_kind":args.data_kind}
+            "epoch":epoch,"validation":val,"data_kind":args.data_kind,"evaluation_scope":scope}
         torch.save(ck,out/"last.pt")
         score=(val["wer"],val["loss"])
         if score<best: best=score; torch.save(ck,out/"best.pt")
