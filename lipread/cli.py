@@ -35,6 +35,8 @@ def main():
     e.add_argument("--manifest",required=True); e.add_argument("--checkpoint",required=True)
     e.add_argument("--split",choices=["val","test"],default="test"); e.add_argument("--batch",type=int,default=8)
     e.add_argument("--beam-size",type=int,default=0)
+    e.add_argument("--lm"); e.add_argument("--lm-weight",type=float,default=.15); e.add_argument("--length-bonus",type=float,default=0.)
+    lm=sub.add_parser("train-lm"); lm.add_argument("--manifest",required=True); lm.add_argument("--out",required=True); lm.add_argument("--order",type=int,default=4)
     e.add_argument("--threads",type=int,default=4); e.add_argument("--device",default="auto")
     tw=sub.add_parser("train-words")
     tw.add_argument("--manifest",required=True); tw.add_argument("--out",default="runs/words")
@@ -51,6 +53,8 @@ def main():
     w=sub.add_parser("webcam")
     w.add_argument("--checkpoint",required=True); w.add_argument("--camera",type=int,default=0)
     w.add_argument("--max-seconds",type=float,default=8)
+    for decoder in (i,w):
+        decoder.add_argument("--lm"); decoder.add_argument("--lm-weight",type=float,default=.15); decoder.add_argument("--length-bonus",type=float,default=0.)
     args=p.parse_args()
     if args.command=="download-grid":
         from .prepare import download_grid
@@ -70,6 +74,9 @@ def main():
     elif args.command=="train":
         from .train import train
         print(train(args))
+    elif args.command=="train-lm":
+        from .language import train_manifest
+        train_manifest(args.manifest,args.out,args.order)
     elif args.command=="evaluate":
         from .train import evaluate
         evaluate(args)
@@ -81,9 +88,9 @@ def main():
         evaluate_words(args)
     elif args.command=="infer":
         from .inference import infer_file
-        infer_file(args.video,args.checkpoint,args.cropped)
+        infer_file(args.video,args.checkpoint,args.cropped,args.lm,args.lm_weight,args.length_bonus)
     elif args.command=="webcam":
         from .inference import webcam
-        webcam(args.checkpoint,args.camera,args.max_seconds)
+        webcam(args.checkpoint,args.camera,args.max_seconds,args.lm,args.lm_weight,args.length_bonus)
 
 if __name__=="__main__": main()

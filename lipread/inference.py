@@ -7,13 +7,14 @@ import numpy as np
 import torch
 from .train import restore
 from .decoder import beam_decode
+from .language import CharLanguageModel
 from .vision import MouthCropper,preprocess,as_float,FPS
 
-def predict(model,crops):
+def predict(model,crops,lm=None,lm_weight=.15,length_bonus=0.):
     inp=torch.from_numpy(as_float(np.asarray(crops))).unsqueeze(0).unsqueeze(2)
     with torch.inference_mode():
         logits=model(inp,torch.tensor([inp.shape[1]]))
-    return beam_decode(logits.log_softmax(-1)[0].cpu().numpy())
+    return beam_decode(logits.log_softmax(-1)[0].cpu().numpy(),lm=lm,lm_weight=lm_weight,length_bonus=length_bonus)
 
 def load_real(path):
     torch.set_num_threads(4)
@@ -22,13 +23,15 @@ def load_real(path):
         raise ValueError("Synthetic or unmarked checkpoint cannot be used for dictation")
     return model
 
-def infer_file(video,checkpoint,cropped=False):
+def infer_file(video,checkpoint,cropped=False,lm_path=None,lm_weight=.15,length_bonus=0.):
     model=load_real(checkpoint)
-    text=predict(model,preprocess(video,cropped))
+    lm=CharLanguageModel.load(lm_path) if lm_path else None
+    text=predict(model,preprocess(video,cropped),lm,lm_weight,length_bonus)
     print(text); return text
 
-def webcam(checkpoint,camera=0,max_seconds=8):
+def webcam(checkpoint,camera=0,max_seconds=8,lm_path=None,lm_weight=.15,length_bonus=0.):
     model=load_real(checkpoint)
+    lm=CharLanguageModel.load(lm_path) if lm_path else None
     cap=cv2.VideoCapture(camera)
     if not cap.isOpened(): raise RuntimeError("Camera unavailable; check macOS camera permission")
     cap.set(cv2.CAP_PROP_FPS,FPS)
@@ -39,7 +42,7 @@ def webcam(checkpoint,camera=0,max_seconds=8):
         if any(b-a>.30 for a,b in zip(times,times[1:])): return "", "Face lost; try again"
         targets=np.arange(times[0],times[-1]+.001,1/FPS)
         idx=[int(np.argmin(np.abs(np.asarray(times)-t))) for t in targets]
-        result=predict(model,[frames[i] for i in idx])
+        result=predict(model,[frames[i] for i in idx],lm,lm_weight,length_bonus)
         return result[:200], "Unverified prediction; C copies text"
     try:
         while True:

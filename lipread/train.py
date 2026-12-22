@@ -29,7 +29,7 @@ def loader(manifest,split,batch,workers=0,weak=False):
     return DataLoader(SpeechDataset(manifest,split,split=="train",weak),
                       batch_size=batch,shuffle=split=="train",collate_fn=collate,num_workers=workers)
 
-def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0.):
+def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0., lm=None, lm_weight=.15, length_bonus=0.):
     training=optimizer is not None
     model.train(training)
     criterion=nn.CTCLoss(blank=0,zero_infinity=False)
@@ -51,7 +51,7 @@ def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0
             if beam_size:
                 from .decoder import beam_decode
                 pred=logits.detach().log_softmax(-1).cpu().numpy()
-                hyps.extend(beam_decode(p[:int(length)],beam_size) for p,length in zip(pred,l))
+                hyps.extend(beam_decode(p[:int(length)],beam_size,lm,lm_weight,length_bonus) for p,length in zip(pred,l))
             else:
                 pred=logits.detach().argmax(-1).cpu()
                 hyps.extend(decode(p[:int(length)]) for p,length in zip(pred,l))
@@ -116,6 +116,9 @@ def evaluate(args):
     torch.set_num_threads(args.threads)
     device=device_for(args.device); model,ck=restore(args.checkpoint,device)
     batches=loader(args.manifest,args.split,args.batch)
-    result=run_epoch(model,batches,device,beam_size=args.beam_size)
+    from .language import CharLanguageModel
+    lm=CharLanguageModel.load(args.lm) if args.lm else None
+    if lm and not args.beam_size: raise ValueError("--lm requires --beam-size > 0")
+    result=run_epoch(model,batches,device,beam_size=args.beam_size,lm=lm,lm_weight=args.lm_weight,length_bonus=args.length_bonus)
     print(json.dumps(result,indent=2))
     return result
