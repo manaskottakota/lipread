@@ -41,3 +41,9 @@ Allow camera access if macOS prompts. SPACE begins/ends a clip, C copies the res
 ## Measured progress
 
 See [the reproducible real-data pilot](experiments/README.md), its logs and research-only checkpoint. The first small run is not accurate enough to use for dictation. Full multi-speaker training and adaptation to genuinely silent speech remain necessary. The optional `--weak-weight` flag adds approximate character-level supervision derived from actual GRID word intervals; the default is CTC-only.
+
+For diverse random samples without downloading complete GRID video archives:
+```sh
+lipread sample-grid --speakers 1 2 4 3 30 --per-speaker 50 --workers 8
+```
+This requires HTTP Range support and checks the ZIP checksum of each sampled entry. The complete download command remains available.

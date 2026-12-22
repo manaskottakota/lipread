@@ -51,3 +51,15 @@ def test_speaker_leakage(tmp_path):
     f.write_text("\n".join(json.dumps({"path":s+".npy","speaker":"x","split":s}) for s in ["train","val"]))
     with pytest.raises(ValueError,match="Speaker leakage"):
         SpeechDataset(f,"train")
+
+def test_range_zip_entry():
+    import io,zipfile
+    from lipread.range_grid import RangeReader,extract_entry
+    f=io.BytesIO()
+    with zipfile.ZipFile(f,"w",compression=zipfile.ZIP_DEFLATED) as z:
+        z.writestr("s1/example.mpg",b"fake video bytes"*100)
+    data=f.getvalue()
+    def fetch(url,start,end):return data[start:end+1]
+    with zipfile.ZipFile(RangeReader("fake",len(data),fetch)) as z:
+        entry=z.getinfo("s1/example.mpg")
+    assert extract_entry("fake",len(data),entry,fetch)==b"fake video bytes"*100

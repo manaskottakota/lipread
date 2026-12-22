@@ -6,6 +6,10 @@ def main():
     d=sub.add_parser("download-grid")
     d.add_argument("--root",default="data/grid")
     d.add_argument("--speakers",type=int,nargs="+",default=[1,3,30])
+    r=sub.add_parser("sample-grid")
+    r.add_argument("--root",default="data/grid"); r.add_argument("--out",default="data/grid-sampled")
+    r.add_argument("--speakers",type=int,nargs="+",default=[1,2,4,3,30]); r.add_argument("--per-speaker",type=int,default=50)
+    r.add_argument("--workers",type=int,default=8); r.add_argument("--seed",type=int,default=42)
     g=sub.add_parser("prepare-grid")
     g.add_argument("--root",default="data/grid")
     g.add_argument("--out",default="data/grid-prepared")
@@ -36,6 +40,9 @@ def main():
     if args.command=="download-grid":
         from .prepare import download_grid
         download_grid(args.root,args.speakers)
+    elif args.command=="sample-grid":
+        from .range_grid import prepare_sample
+        print(prepare_sample(args.root,args.out,args.speakers,args.per_speaker,args.workers,args.seed))
     elif args.command=="prepare-grid":
         from .prepare import grid_prepare
         print(grid_prepare(args.root,args.out,args.speakers,args.limit))

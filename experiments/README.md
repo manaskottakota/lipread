@@ -23,3 +23,6 @@ Initial CTC-only held-out WER: 100%; CER: 95.76%; exact sentences: 0/30. Trainin
 Baseline checkpoint SHA-256: `77033bee6617ed4e7d7f7e59ace804e4a2e01d80b3bdcd498ae68e168a5c6ef7`.
 
 See the raw epoch logs and evaluation JSON in `results/`.
+
+## Weak timing supervision follow-up
+Starting with the CTC-only checkpoint, ran another 12 epochs with auxiliary cross-entropy on approximate character targets derived from GRID word boundaries, using `--weak-weight 2 --init-checkpoint runs/pilot/best.pt`. The checkpoint chosen on validation greedy WER and loss scored 99.44% WER, 86.16% CER, 0/30 exact sentences on the held-out beam-decoded evaluation. This is an improvement in CER but still not usable. The final epoch validation CER was 84.19% with greedy decoding. No test result was used for checkpoint selection. Both histories and both checkpoints are preserved.
