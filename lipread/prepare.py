@@ -7,6 +7,7 @@ import tempfile
 import urllib.request
 import zipfile
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import re
 import random
 import numpy as np
@@ -55,7 +56,7 @@ def speaker_of(path):
         if m: return int(m.group(1))
     return None
 
-def grid_prepare(root,out,speakers,limit=None):
+def grid_prepare(root,out,speakers,limit=None,workers=1):
     root=Path(root); out=Path(out); out.mkdir(parents=True,exist_ok=True)
     cache=out/"crops"; cache.mkdir(exist_ok=True)
     manifest=out/"manifest.jsonl"
@@ -69,6 +70,10 @@ def grid_prepare(root,out,speakers,limit=None):
         speaker=speaker_of(p.relative_to(alignroot))
         if speaker is not None and not p.name.startswith("._"): align[(speaker,p.stem)]=p
     if not align: raise RuntimeError("No GRID alignment files found")
+    if workers<1: raise ValueError("workers must be positive")
+    if workers>1:
+        import cv2
+        cv2.setNumThreads(1)
     for s in speakers:
         split="val" if s==3 else "test" if s==30 else "train"
         with tempfile.TemporaryDirectory(dir=root) as temp:
@@ -83,21 +88,35 @@ def grid_prepare(root,out,speakers,limit=None):
             random.Random(17+s).shuffle(keys)
             if not keys: raise RuntimeError(f"No aligned video sources for speaker {s}")
             count=0
-            for k in keys:
-                if limit is not None and count>=limit: break
+            def crop_one(k):
                 text=alignment_text(align[(s,k)])
                 target=encode(text)
-                try:
-                    crops=preprocess(sources[k])
-                    if len(crops)<len(target)+sum(a==b for a,b in zip(target,target[1:])): continue
-                except ValueError as exc:
-                    print("Skipped",exc,flush=True); continue
                 path=cache/f"s{s}_{k}.npy"
-                np.save(path,crops,allow_pickle=False)
-                rows.append({"path":str(path.relative_to(out)),"text":text,"speaker":s,"split":split,"source":"GRID","alignment":align[(s,k)].read_text()})
-                count+=1
-                if count%25==0: print(f"s{s}: {count} prepared",flush=True)
+                try:
+                    if path.exists():
+                        crops=np.load(path,allow_pickle=False)
+                        if crops.ndim!=3 or crops.shape[1:]!=(48,80) or crops.dtype!=np.uint8:
+                            crops=preprocess(sources[k])
+                    else:
+                        crops=preprocess(sources[k])
+                    if len(crops)<len(target)+sum(a==b for a,b in zip(target,target[1:])):return None
+                    np.save(path,crops,allow_pickle=False)
+                except (ValueError,OSError) as exc:
+                    print("Skipped",exc,flush=True);return None
+                return {"path":str(path.relative_to(out)),"text":text,"speaker":s,"split":split,"source":"GRID","alignment":align[(s,k)].read_text()}
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                # Bound outstanding work, preserve seeded order and limit usable rows.
+                for start in range(0,len(keys),max(1,workers*4)):
+                    if limit is not None and count>=limit:break
+                    for row in pool.map(crop_one,keys[start:start+workers*4]):
+                        if row is not None and (limit is None or count<limit):
+                            rows.append(row);count+=1
+                            if count%100==0: print(f"s{s}: {count} prepared",flush=True)
+            if not count:raise RuntimeError(f"No usable clips for speaker {s}")
             print(f"s{s}: {count} clips ({split})",flush=True)
+        temporary=manifest.with_suffix(".tmp")
+        temporary.write_text("".join(json.dumps(r)+"\n" for r in rows))
+        temporary.replace(manifest)
     if not rows: raise RuntimeError("No prepared examples")
     manifest.write_text("".join(json.dumps(r)+"\n" for r in rows))
     return manifest

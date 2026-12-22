@@ -29,7 +29,7 @@ def loader(manifest,split,batch,workers=0,weak=False):
     return DataLoader(SpeechDataset(manifest,split,split=="train",weak),
                       batch_size=batch,shuffle=split=="train",collate_fn=collate,num_workers=workers)
 
-def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0., lm=None, lm_weight=.15, length_bonus=0.):
+def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0., lm=None, lm_weight=.15, length_bonus=0., scaler=None):
     training=optimizer is not None
     model.train(training)
     criterion=nn.CTCLoss(blank=0,zero_infinity=False)
@@ -39,15 +39,21 @@ def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0
             x,l,y,yl,txt=batch[:5]
             x,y=x.to(device),y.to(device)
             if training: optimizer.zero_grad(set_to_none=True)
-            logits=model(x,l)
+            with torch.autocast(device_type=device.type,enabled=scaler is not None):
+                logits=model(x,l)
+            logits=logits.float()
             loss=criterion(logits.log_softmax(-1).transpose(0,1),y,l,yl)
             if weak_weight and training:
                 ce=nn.functional.cross_entropy(logits.transpose(1,2),batch[5].to(device),ignore_index=-100)
                 loss=loss+weak_weight*ce
             if not torch.isfinite(loss): raise RuntimeError("Non-finite loss: check CTC alignment")
             if training:
-                loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),5)
-                optimizer.step()
+                if scaler is not None:
+                    scaler.scale(loss).backward();scaler.unscale_(optimizer)
+                    nn.utils.clip_grad_norm_(model.parameters(),5);scaler.step(optimizer);scaler.update()
+                else:
+                    loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),5)
+                    optimizer.step()
             if beam_size:
                 from .decoder import beam_decode
                 pred=logits.detach().log_softmax(-1).cpu().numpy()
@@ -80,6 +86,9 @@ def train(args):
     if scope=="speaker-disjoint" and train_speakers & val_speakers: raise ValueError("Train/validation speaker overlap")
     print(f"Evaluation scope: {scope}",flush=True)
     opt=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.01)
+    amp=getattr(args,"amp",False)
+    if amp and device.type!="cuda":raise ValueError("--amp requires CUDA")
+    scaler=torch.amp.GradScaler("cuda") if amp else None
     out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
     manifest_sha=hashlib.sha256(Path(args.manifest).read_bytes()).hexdigest()
     best=(float("inf"),float("inf")); history=[]; start_epoch=1; stale=0
@@ -88,6 +97,7 @@ def train(args):
             raise ValueError("Resume in the original run directory with its best.pt")
         if resume.get("manifest_sha")!=manifest_sha:raise ValueError("Resume manifest changed")
         opt.load_state_dict(resume["optimizer"])
+        if scaler is not None and resume.get("scaler"):scaler.load_state_dict(resume["scaler"])
         history=resume["history"]; start_epoch=resume["epoch"]+1
         best=tuple(resume["best_score"]);stale=resume.get("stale",0)
         if args.epochs<start_epoch:raise ValueError("--epochs is the total epoch target; increase it")
@@ -96,7 +106,7 @@ def train(args):
     print(f"{sum(p.numel() for p in model.parameters()):,} parameters on {device}",flush=True)
     for epoch in range(start_epoch,args.epochs+1):
         start=time.monotonic()
-        tr=run_epoch(model,train_loader,device,opt,weak_weight=args.weak_weight)
+        tr=run_epoch(model,train_loader,device,opt,weak_weight=args.weak_weight,scaler=scaler)
         val=run_epoch(model,val_loader,device)
         entry={"epoch":epoch,"train":tr,"val":val,"seconds":round(time.monotonic()-start,2)}
         history.append(entry); print(json.dumps(entry),flush=True)
@@ -106,7 +116,7 @@ def train(args):
         if score<best:
             best=score;stale=0;torch.save(ck,out/"best.pt")
         else:stale+=1
-        torch.save({**ck,"optimizer":opt.state_dict(),"history":history,"best_score":list(best),"stale":stale},out/"last.pt")
+        torch.save({**ck,"optimizer":opt.state_dict(),"history":history,"best_score":list(best),"stale":stale,"scaler":scaler.state_dict() if scaler else None},out/"last.pt")
         (out/"history.json").write_text(json.dumps(history,indent=2)+"\n")
         if args.patience and stale>=args.patience:
             print("Early stopping after",epoch,"epochs",flush=True);break

@@ -16,6 +16,7 @@ def main():
     g.add_argument("--out",default="data/grid-prepared")
     g.add_argument("--speakers",type=int,nargs="+",default=[1,3,30])
     g.add_argument("--limit",type=int)
+    g.add_argument("--workers",type=int,default=1)
     ss=sub.add_parser("prepare-ssr")
     ss.add_argument("--root",required=True); ss.add_argument("--out",default="data/ssr-prepared"); ss.add_argument("--limit",type=int)
     c=sub.add_parser("prepare-custom")
@@ -28,6 +29,7 @@ def main():
     t.add_argument("--lr",type=float,default=.001); t.add_argument("--seed",type=int,default=42)
     t.add_argument("--workers",type=int,default=0); t.add_argument("--threads",type=int,default=4)
     t.add_argument("--device",default="auto"); t.add_argument("--init-checkpoint")
+    t.add_argument("--amp",action="store_true",help="CUDA mixed precision")
     t.add_argument("--resume",help="Resume from a last.pt checkpoint containing optimizer state")
     t.add_argument("--patience",type=int,default=0,help="Stop after this many non-improving validation epochs (0 disables)")
     t.add_argument("--data-kind",choices=["real","synthetic"],required=True)
@@ -64,7 +66,7 @@ def main():
         print(prepare_sample(args.root,args.out,args.speakers,args.per_speaker,args.workers,args.seed,args.selection))
     elif args.command=="prepare-grid":
         from .prepare import grid_prepare
-        print(grid_prepare(args.root,args.out,args.speakers,args.limit))
+        print(grid_prepare(args.root,args.out,args.speakers,args.limit,args.workers))
     elif args.command=="prepare-ssr":
         from .ssr import prepare_ssr
         prepare_ssr(args.root,args.out,args.limit)
