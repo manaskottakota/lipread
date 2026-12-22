@@ -55,6 +55,67 @@ def ssr_download(root):
     if len(valid)!=1:raise RuntimeError("Unexpected SSR archive layout; inspect extracted directory")
     return valid[0]
 
+def prepare_speakers(args, root, archives, data, manifest):
+    """Replace only unusable training speakers; never skip held-out speakers or runtime errors."""
+    heldout = [3, 30]
+    requested = list(dict.fromkeys(s for s in args.speakers if s not in heldout))
+    if not requested or 21 in requested:
+        raise ValueError("Select training speakers other than speaker 21")
+    candidates = requested + [s for s in dict.fromkeys(args.fallback_speakers)
+                              if s not in requested and s not in heldout and s != 21]
+    done_path = root / "grid-done.json"
+    done = json.loads(done_path.read_text()) if done_path.exists() else {}
+    # Validate resumed manifests before trusting completion markers.
+    seen = set()
+    if manifest.exists():
+        grouped = {}
+        for line in manifest.read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                grouped.setdefault(str(row["speaker"]), []).append(data / row["path"])
+        seen = {key for key, paths in grouped.items() if all(p.is_file() for p in paths)}
+    done = {key: value for key, value in done.items() if key in seen}
+    selected, rejected = [], []
+    def prepare(s):
+        key = str(s)
+        if done.get(key) == args.per_speaker:
+            return
+        run("download-grid", "--root", archives, "--speakers", s)
+        run("prepare-grid", "--root", archives, "--out", data, "--speakers", s,
+            "--limit", args.per_speaker, "--workers", args.prep_workers)
+        done[key] = args.per_speaker
+        temporary = done_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(done))
+        temporary.replace(done_path)
+        if args.purge_downloads:
+            (archives / f"s{s}.zip").unlink(missing_ok=True)
+    for s in candidates:
+        if len(selected) == len(requested):
+            break
+        try:
+            prepare(s)
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode != 42:
+                raise
+            rejected.append(s)
+            print(f"Skipping unusable training speaker {s}; trying a replacement", flush=True)
+            if args.purge_downloads:
+                (archives / f"s{s}.zip").unlink(missing_ok=True)
+            continue
+        selected.append(s)
+    if len(selected) != len(requested):
+        raise RuntimeError(f"Only {len(selected)} usable training speakers; wanted {len(requested)}")
+    for s in heldout:
+        prepare(s)
+    # Never silently mix stale crops from different experimental speaker sets.
+    rows = [json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
+    actual = {int(row["speaker"]) for row in rows}
+    if actual != set(selected + heldout):
+        raise RuntimeError(f"Unexpected manifest speakers: {sorted(actual)}")
+    (root / "grid-speaker-selection.json").write_text(json.dumps({
+        "train": selected, "val": [3], "test": [30], "rejected": rejected}, indent=2))
+    print("Verified speaker selection:", selected, "held-out:", heldout, flush=True)
+
 def run_pipeline(args):
     import torch
     if not torch.cuda.is_available():raise RuntimeError("No CUDA GPU attached. Choose a free GPU accelerator in the notebook settings.")
@@ -62,22 +123,7 @@ def run_pipeline(args):
     root=Path(args.root).resolve();root.mkdir(parents=True,exist_ok=True)
     data=root/"grid-prepared";manifest=data/"manifest.jsonl"
     archives=root/"grid-downloads";runs=root/"runs";runs.mkdir(exist_ok=True)
-    # Do one speaker at a time to avoid keeping every 400 MB archive on disk.
-    speakers=list(dict.fromkeys([*args.speakers,3,30]))
-    if 21 in speakers or len(speakers)<3:raise ValueError("Select training speakers other than speaker 21")
-    done_path=root/"grid-done.json";done=json.loads(done_path.read_text()) if done_path.exists() else {}
-    if not manifest.exists(): done={}
-    else:
-        seen={str(json.loads(line)["speaker"]) for line in manifest.read_text().splitlines() if line.strip()}
-        done={k:v for k,v in done.items() if k in seen}
-    for s in speakers:
-        key=str(s)
-        if done.get(key)==args.per_speaker:continue
-        run("download-grid","--root",archives,"--speakers",s)
-        run("prepare-grid","--root",archives,"--out",data,"--speakers",s,"--limit",args.per_speaker,"--workers",args.prep_workers)
-        done[key]=args.per_speaker
-        done_path.write_text(json.dumps(done))
-        if args.purge_downloads:(archives/f"s{s}.zip").unlink(missing_ok=True)
+    prepare_speakers(args, root, archives, data, manifest)
     rows=[json.loads(x) for x in manifest.read_text().splitlines()]
     print("Prepared splits:",{s:sum(r["split"]==s for r in rows) for s in ["train","val","test"]},flush=True)
     if sum(r["split"]=="train" for r in rows)<args.min_train:raise RuntimeError("Not enough training clips; inspect data prep")
@@ -119,7 +165,8 @@ def run_pipeline(args):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--root",default="gpu-output")
-    p.add_argument("--speakers",nargs="+",type=int,default=[1,2,4,5,6,7,8,9,10,11,12,13])
+    p.add_argument("--speakers",nargs="+",type=int,default=[1,2,4,6,7,8,9,10,11,12,13,14])
+    p.add_argument("--fallback-speakers", nargs="+", type=int, default=[15,16,17,18,19,20,22,23,24])
     p.add_argument("--per-speaker",type=int,default=1000)
     p.add_argument("--min-train",type=int,default=500)
     p.add_argument("--prep-workers",type=int,default=4)
