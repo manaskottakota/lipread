@@ -21,3 +21,11 @@ Verified Kaggle logs at 1043.9 seconds of wall-clock execution: Tesla T4 detecte
 ## Next preparation milestone (December 22, 2026)
 
 At 1484.5 seconds, speakers 1, 2 and 4 had completed with 989, 997 and 999 training clips, respectively (2,985 total, excluding duplicate log messages). Speaker 5 preparation was underway. No training epoch or held-out metrics were visible yet.
+
+## Version 1 outcome and version 2 retry
+
+Version 1 stopped at 1419.8 seconds: `RuntimeError: No aligned video sources for speaker 5`. 2,985 completed clips were observed, but no model training or metrics were produced. The alignment archive contains 1,000 transcripts for speaker 5; the downloaded video archive did not match the adapter's supported source layout/keys. The exact archive layout was not inspected.
+
+Version 2 was submitted on December 22, 2026 using a fresh private T4 x2 runtime, after replacing speaker 5 with known locally tested speaker 14 and adding explicit fallback for unusable training speakers. The held-out speakers remain 3 and 30. Git revision pinned to `738b922c3c25a008a87fa8d4584313d351451602`. Four mocked speaker fallback/resume tests and seven artifact audit tests passed locally; the full GPU training path remains unverified. The new version was visibly running when submitted.
+
+[Version 2 logs](https://www.kaggle.com/code/manaskottakota/lipread-gpu-training?scriptVersionId=386645990)
