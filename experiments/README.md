@@ -1,0 +1,25 @@
+# GRID prefix pilot (Dec 22, 2026)
+
+Purpose: test whether the full data-to-training-to-evaluation pipeline works. This is **not** a usable dictation model or a representative benchmark.
+
+- 100 training clips, 30 validation clips, 30 test clips, from three archives; each split uses a different archive.
+- Because full archive downloads exceeded the initial time budget, only CRC-verified complete video entries from their prefixes were used. This introduces severe alphabetical sampling bias: every transcript begins with “bin”; validation and test also all begin with “blue”.
+- The archive labeled s14 contained 100/100 selected clip names matching the s15 alignment folder, none matching s14. The exact matching transcript was used, but the physical identity of that archive is unverified. Treat the split as archive-disjoint, not independently verified speaker-disjoint. The normal training default uses s1 instead.
+- These are videos of audible speech; no silent-speech or Mac webcam accuracy has been measured.
+- CPU PyTorch 2.6.0; 122,119 parameters, width=32, hidden=32, seed=42, batch=8, 12 epochs. No pretrained speech weights.
+
+## Reproduce
+After installing dependencies:
+```sh
+lipread download-grid --speakers 14 3 30
+python experiments/prepare_pilot.py
+lipread train --manifest data/pilot/manifest.jsonl --out runs/pilot --data-kind real --width 32 --hidden 32 --batch 8 --epochs 12 --threads 6
+lipread evaluate --manifest data/pilot/manifest.jsonl --checkpoint runs/pilot/best.pt --split test --beam-size 12
+```
+
+The checkpoint is a research artifact, not release-quality software.
+Initial CTC-only held-out WER: 100%; CER: 95.76%; exact sentences: 0/30. Training loss fell from 6.81 to 2.55. This confirms that optimization runs, but not that usable recognition has been achieved.
+
+Baseline checkpoint SHA-256: `77033bee6617ed4e7d7f7e59ace804e4a2e01d80b3bdcd498ae68e168a5c6ef7`.
+
+See the raw epoch logs and evaluation JSON in `results/`.
