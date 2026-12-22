@@ -1,0 +1,842 @@
+[
+  {
+    "speaker": 1,
+    "clip": "bgah3a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lwie7a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lrik5a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lbad7s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "srit8n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "prbd3a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "swbc2p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lwae8n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bwaazn",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "pbav3s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lgwazp",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "swwc4n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lbiqzn",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "pgak3s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bbif1a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bbbm2p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bgat9s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lbbezn",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "swao6p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "swbv2n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "pwaq2p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "brif5s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lwbs2p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "lrbe7s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "srbo4p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "sgap1s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bwwn7s",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "sraozp",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bgbh7a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bgin2p",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "srbo2n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "brbt3a",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "bgit4n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "pbbp2n",
+    "split": "train"
+  },
+  {
+    "speaker": 1,
+    "clip": "sbah1a",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bgit3n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bwag5p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "srin4s",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "srwo7p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bgbn9p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "sbit3p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bwitza",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pbbc3n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "srwi2s",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "swiozs",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lgbf7n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lbak1p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "brbm5n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lwws5p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bwba5p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pbbv8a",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lriy1p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pwaj7p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pwip5n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pbii2a",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pbwc8s",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "swbb9n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lray5p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "sria8a",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bbws8s",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bgwh9p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "srwo6s",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lrwz4a",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bwbt6s",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "sgai7p",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "swao3n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "bgbn7n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "pbwv9n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "prwx5n",
+    "split": "train"
+  },
+  {
+    "speaker": 2,
+    "clip": "lgil4s",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "srin1n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "sgib8a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "sran8a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "bbar9p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "sbaa2s",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lbwk6s",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lgil3p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "pgwy5n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "pbio3p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lwar6a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "prap4a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lgir8a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "brbs7n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lbwr1p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lrak3n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "pwaj3n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "srit7p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "pgid3p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "bgan4a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lraq9p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "srau1p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "swbv2a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "sbwoza",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "sgwp7p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lgbf5n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "bbal3n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lbip7n",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lrak6a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lwik7p",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "srau2a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "bgit2s",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "lwbz2s",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "bwba4a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "bram2a",
+    "split": "train"
+  },
+  {
+    "speaker": 4,
+    "clip": "sgii1p",
+    "split": "train"
+  },
+  {
+    "speaker": 3,
+    "clip": "pgbk4n",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "pbwx1a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lbwy5s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "sgiizn",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lwie5a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "pgakzn",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lwar7a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "swwi9a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lray3s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "braf8p",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "prio9s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lbwk7s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "srwu8n",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lwwz9a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "brwg5s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "briz6p",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "sbag9a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "bgia3a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "pwwk5a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "bgahzp",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lrae3a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "pgid2n",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "bbie7s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "swwc2n",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "pgbk5s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lrae2p",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "bwis9a",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "bwigzp",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "bwbg8p",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lwbz3s",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "lwbl4n",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "sbig2n",
+    "split": "val"
+  },
+  {
+    "speaker": 3,
+    "clip": "pbaczp",
+    "split": "val"
+  },
+  {
+    "speaker": 30,
+    "clip": "pgwo6s",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lbbu5p",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "swws7n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pgau3p",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "bbbj2s",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lwbv6s",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pbil6s",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lbbn9n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pwbt9n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pgig9n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "prwn6a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "srie4a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "prif9p",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "brip6a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "brbx8a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "srwl7n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lbia4s",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "sgbtzs",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "bwaq6a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "sriy3n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pgwv2a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lbia5p",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pratzs",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pwia2a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "brwd9p",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "srbz1n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lbaa7n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "pbal9n",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lwib8a",
+    "split": "test"
+  },
+  {
+    "speaker": 30,
+    "clip": "lwbi8s",
+    "split": "test"
+  }
+]

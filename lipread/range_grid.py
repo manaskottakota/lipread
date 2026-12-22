@@ -11,6 +11,8 @@ import random
 import re
 import struct
 import tempfile
+import threading
+import urllib.error
 import urllib.request
 import zipfile
 import zlib
@@ -62,32 +64,47 @@ def extract_entry(url,size,info,fetch=fetch_range):
     if len(raw)!=info.file_size or zlib.crc32(raw)!=info.CRC: raise ValueError("ZIP entry integrity check failed")
     return raw
 
-def prepare_sample(root,out,speakers,per_speaker,workers=8,seed=42):
+def prepare_sample(root,out,speakers,per_speaker,workers=8,seed=42,selection=None):
     root=Path(root);out=Path(out);out.mkdir(parents=True,exist_ok=True)
     download_grid(root,[])
     with urllib.request.urlopen(RECORD,timeout=60) as r: record=json.load(r)
     files={f["key"]:f for f in record["files"]}
     cv2.setNumThreads(1)
+    if selection:
+        requested=json.loads(Path(selection).read_text())
+        speakers=list(dict.fromkeys(int(r["speaker"]) for r in requested))
+    else:requested=None
     jobs=[]
+    rate_limited=threading.Event()
     with zipfile.ZipFile(root/"alignments.zip") as align:
         names=set(align.namelist())
         for speaker in speakers:
             info=files[f"s{speaker}.zip"];url=info["links"]["self"];size=info["size"]
             with zipfile.ZipFile(RangeReader(url,size)) as z:
                 candidates=[entry for entry in z.infolist() if entry.filename.endswith(".mpg") and not Path(entry.filename).name.startswith("._") and f"alignments/s{speaker}/{Path(entry.filename).stem}.align" in names]
-            if len(candidates)<per_speaker: raise ValueError(f"Archive s{speaker} has only {len(candidates)} matched clips; inspect speaker mapping")
-            random.Random(seed+speaker).shuffle(candidates)
-            for entry in candidates[:per_speaker]:
+            if requested is not None:
+                by_key={Path(c.filename).stem:c for c in candidates}
+                chosen=[by_key[r["clip"]] for r in requested if int(r["speaker"])==speaker]
+            else:
+                if len(candidates)<per_speaker: raise ValueError(f"Archive s{speaker} has only {len(candidates)} matched clips; inspect speaker mapping")
+                random.Random(seed+speaker).shuffle(candidates)
+                chosen=candidates[:per_speaker]
+            for entry in chosen:
                 key=Path(entry.filename).stem
                 raw=align.read(f"alignments/s{speaker}/{key}.align").decode()
                 text=normalize(" ".join(p[-1] for line in raw.splitlines() if (p:=line.split()) and p[-1] not in {"sil","sp"}))
                 jobs.append((speaker,url,size,entry,key,raw,text))
-            print(f"Speaker {speaker}: selected {per_speaker} of {len(candidates)} clips",flush=True)
+            print(f"Speaker {speaker}: selected {len(chosen)} of {len(candidates)} clips",flush=True)
     def process(job):
         speaker,url,size,entry,key,raw,text=job
         path=out/f"s{speaker}_{key}.npy"
         try:
-            if not path.exists():
+            cached=False
+            if path.exists():
+                a=np.load(path,mmap_mode="r",allow_pickle=False)
+                cached=a.ndim==3 and a.shape[1:]==(48,80) and a.dtype==np.uint8
+            if not cached:
+                if rate_limited.is_set():return None
                 video=extract_entry(url,size,entry)
                 with tempfile.TemporaryDirectory() as temp:
                     p=Path(temp)/"clip.mpg";p.write_bytes(video);frames=preprocess(p)
@@ -96,6 +113,9 @@ def prepare_sample(root,out,speakers,per_speaker,workers=8,seed=42):
                 np.save(path,frames,allow_pickle=False)
             return {"path":path.name,"speaker":speaker,"text":text,"alignment":raw,"split":"val" if speaker==3 else "test" if speaker==30 else "train","source":"GRID-random-range"}
         except Exception as exc:
+            if isinstance(exc,urllib.error.HTTPError) and exc.code==429:
+                rate_limited.set()
+                print("Rate limit reached; no new download requests will be started. Rerun later to resume.",flush=True)
             print(f"Skipped {speaker}/{key}: {exc}",flush=True)
             return None
     rows=[]
@@ -104,5 +124,8 @@ def prepare_sample(root,out,speakers,per_speaker,workers=8,seed=42):
             if r:rows.append(r)
             if i%10==0 or i==len(jobs):print(f"{i}/{len(jobs)} processed; {len(rows)} usable",flush=True)
     if not rows:raise RuntimeError("No samples prepared")
+    found={r["split"] for r in rows}
+    if found!={"train","val","test"}:
+        print(f"Warning: incomplete splits {sorted(found)}; rerun later to complete downloads.",flush=True)
     (out/"manifest.jsonl").write_text("".join(json.dumps(r)+"\n" for r in rows))
     return out/"manifest.jsonl"

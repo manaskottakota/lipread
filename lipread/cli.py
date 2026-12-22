@@ -9,6 +9,7 @@ def main():
     r=sub.add_parser("sample-grid")
     r.add_argument("--root",default="data/grid"); r.add_argument("--out",default="data/grid-sampled")
     r.add_argument("--speakers",type=int,nargs="+",default=[1,2,4,3,30]); r.add_argument("--per-speaker",type=int,default=50)
+    r.add_argument("--selection",help="Exact JSON selection list instead of random sampling")
     r.add_argument("--workers",type=int,default=8); r.add_argument("--seed",type=int,default=42)
     g=sub.add_parser("prepare-grid")
     g.add_argument("--root",default="data/grid")
@@ -54,7 +55,7 @@ def main():
         download_grid(args.root,args.speakers)
     elif args.command=="sample-grid":
         from .range_grid import prepare_sample
-        print(prepare_sample(args.root,args.out,args.speakers,args.per_speaker,args.workers,args.seed))
+        print(prepare_sample(args.root,args.out,args.speakers,args.per_speaker,args.workers,args.seed,args.selection))
     elif args.command=="prepare-grid":
         from .prepare import grid_prepare
         print(grid_prepare(args.root,args.out,args.speakers,args.limit))
