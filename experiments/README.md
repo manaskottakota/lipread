@@ -38,3 +38,16 @@ lipread evaluate-words --manifest data/grid-sampled/manifest.jsonl --checkpoint 
 ```
 
 The word classifier learned 49 classes from 606 annotated training word crops. It attained 14.58% validation top-1 and 41.15% validation top-5; the held-out test scored 8.99% top-1, 34.27% top-5 on 178 covered words (98.89% coverage; all-word accuracy 8.89%). Training accuracy reached 50.33%, indicating strong overfitting. The word boundaries are provided by corpus annotations, so these results do not measure live word segmentation or dictation.
+
+## Random-corpus sentence fine-tuning
+
+```sh
+lipread train --manifest data/grid-sampled/manifest.jsonl --out runs/random-ctc --data-kind real --init-checkpoint runs/random-words/encoder-init.pt --width 32 --hidden 32 --epochs 12 --batch 8 --weak-weight 1 --threads 5
+lipread evaluate --manifest data/grid-sampled/manifest.jsonl --checkpoint runs/random-ctc/best.pt --split test --beam-size 12
+```
+
+The run trained for 12 epochs on 105 randomly sampled sentences. Held-out WER and CER were both 100% with beam decoding; exact sentences 0/30. Transfer from the word classifier was not sufficient at this scale. This result does not establish whether the architecture succeeds on a properly sized training set. The checkpoint, logs, and exact selection are preserved to make the failure reproducible. The separate prefix pilot's WER is not directly comparable because it uses different data.
+
+## Next training gate
+
+No CUDA device was available for these CPU experiments. Further training on the same tiny subsets is not a substitute for scaling the labeled data. Use a larger multi-speaker GRID corpus first, then open-vocabulary research data with the required access permissions, then the SSR7000 lip-only adapter. Measure both WER and CER on independently held-out speakers or declared within-speaker splits. Only after a substantial improvement should the webcam app be treated as a dictation tool. The real-time Mac webcam path has not been tested in this Linux environment; file-based inference was exercised successfully, but its transcript was incorrect.
