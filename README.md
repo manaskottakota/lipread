@@ -47,3 +47,7 @@ For diverse random samples without downloading complete GRID video archives:
 lipread sample-grid --speakers 1 2 4 3 30 --per-speaker 50 --workers 8
 ```
 This requires HTTP Range support and checks the ZIP checksum of each sampled entry. The complete download command remains available.
+
+## Restricted single-word baseline
+
+On GRID, use `lipread train-words --manifest data/grid-sampled/manifest.jsonl` to train a word classifier from video-only crops whose boundaries come from dataset annotations. The resulting `encoder-init.pt` can initialize `lipread train --init-checkpoint runs/words/encoder-init.pt` for continuous CTC recognition. Word classification metrics are conditional on known word boundaries and coverage; they are not continuous dictation WER.

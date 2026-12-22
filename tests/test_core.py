@@ -63,3 +63,10 @@ def test_range_zip_entry():
     with zipfile.ZipFile(RangeReader("fake",len(data),fetch)) as z:
         entry=z.getinfo("s1/example.mpg")
     assert extract_entry("fake",len(data),entry,fetch)==b"fake video bytes"*100
+
+def test_word_model():
+    from lipread.word_model import WordReader,spans
+    assert spans("0 100 sil\n100 900 hi\n900 1000 sil",10)==[(1,9,"hi")]
+    model=WordReader(3,32,32)
+    out=model(torch.randn(2,8,1,48,80),torch.tensor([6,8]))
+    assert out.shape==(2,3)

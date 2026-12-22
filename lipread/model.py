@@ -34,7 +34,7 @@ class LipReader(nn.Module):
                                bidirectional=True,dropout=.1)
         self.output = nn.Linear(hidden*2,len(VOCAB))
 
-    def forward(self, video, lengths):
+    def encode(self, video, lengths):
         b,t,c,h,w = video.shape
         valid = (torch.arange(t,device=video.device)[None,:] < lengths.to(video.device)[:,None]).unsqueeze(-1)
         delta = torch.cat((torch.zeros_like(video[:,:1]),video[:,1:]-video[:,:-1]),1)
@@ -45,4 +45,7 @@ class LipReader(nn.Module):
         x = pack_padded_sequence(x,lengths.cpu(),batch_first=True,enforce_sorted=False)
         x,_ = self.sequence(x)
         x,_ = pad_packed_sequence(x,batch_first=True,total_length=t)
-        return self.output(x)
+        return x
+
+    def forward(self,video,lengths):
+        return self.output(self.encode(video,lengths))

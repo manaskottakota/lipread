@@ -31,6 +31,16 @@ def main():
     e.add_argument("--split",choices=["val","test"],default="test"); e.add_argument("--batch",type=int,default=8)
     e.add_argument("--beam-size",type=int,default=0)
     e.add_argument("--threads",type=int,default=4); e.add_argument("--device",default="auto")
+    tw=sub.add_parser("train-words")
+    tw.add_argument("--manifest",required=True); tw.add_argument("--out",default="runs/words")
+    tw.add_argument("--epochs",type=int,default=15); tw.add_argument("--batch",type=int,default=32)
+    tw.add_argument("--width",type=int,default=64); tw.add_argument("--hidden",type=int,default=64)
+    tw.add_argument("--min-count",type=int,default=2); tw.add_argument("--lr",type=float,default=.001)
+    tw.add_argument("--seed",type=int,default=42); tw.add_argument("--threads",type=int,default=4); tw.add_argument("--device",default="auto")
+    ew=sub.add_parser("evaluate-words")
+    ew.add_argument("--manifest",required=True); ew.add_argument("--checkpoint",required=True)
+    ew.add_argument("--split",choices=["val","test"],default="test"); ew.add_argument("--batch",type=int,default=32)
+    ew.add_argument("--threads",type=int,default=4); ew.add_argument("--device",default="auto")
     i=sub.add_parser("infer")
     i.add_argument("video"); i.add_argument("--checkpoint",required=True); i.add_argument("--cropped",action="store_true")
     w=sub.add_parser("webcam")
@@ -55,6 +65,12 @@ def main():
     elif args.command=="evaluate":
         from .train import evaluate
         evaluate(args)
+    elif args.command=="train-words":
+        from .word_model import train_words
+        train_words(args)
+    elif args.command=="evaluate-words":
+        from .word_model import evaluate_words
+        evaluate_words(args)
     elif args.command=="infer":
         from .inference import infer_file
         infer_file(args.video,args.checkpoint,args.cropped)
