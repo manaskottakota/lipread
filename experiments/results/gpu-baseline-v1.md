@@ -13,3 +13,7 @@ Submitted December 22, 2026 via Kaggle's Save & Run All.
 Kaggle accepted the version and showed it queued. This is not a completed training result. The exact checked-out commit, prepared clip count, actual GPU usage, checkpoints, and held-out WER/CER remain unverified until logs and outputs are available.
 
 Do not publish raw videos or face crops. Only report measured metrics after a successful evaluation.
+
+## First live execution milestone (December 22, 2026)
+
+Verified Kaggle logs at 1043.9 seconds of wall-clock execution: Tesla T4 detected, repository cloned, official GRID archives downloaded, and mouth-crop preparation underway. Speaker 1 completed with 989 training clips; speaker 2 completed with 997. Speaker 4 had reached 200 prepared clips. At least 2,186 clips had been prepared including the in-progress speaker; duplicate log messages were not double-counted. Some clips were rejected by tracking quality checks. No epoch metrics or trained checkpoint were yet visible. The remote job was left running unchanged.
