@@ -26,3 +26,22 @@ privately and retrieve trained weights before the session expires. Do not
 publish the raw videos or face crops. The job does not auto-push weights,
 publish data or spend money. Full training may require multiple free sessions.
 Use fewer speakers or `--per-speaker` to run a smaller smoke experiment.
+
+## Audit a finished experiment
+
+After a run completes, audit the output before reporting metrics:
+
+```bash
+python -m lipread.audit_run \
+  --manifest /kaggle/working/lipread-training/grid-prepared/manifest.jsonl \
+  --run-dir /kaggle/working/lipread-training/runs/grid-ctc \
+  --out /kaggle/working/lipread-training/runs/grid-ctc/audit.json
+```
+
+For SSR7000, use `ssr-prepared/manifest.jsonl` and `runs/ssr-ctc` instead.
+The audit checks split-group leakage, duplicate clip paths, metric sample counts,
+finite metrics, validation-only decoder selection, and checkpoint presence. It
+records hashes but does not rerun inference or independently establish that
+the reported predictions came from the checkpoint. SSR7000 results are
+within-speaker, not evidence of generalization to new users. Only commit aggregate
+metrics and audit summaries, not the manifests, cropped videos, or restricted weights.
