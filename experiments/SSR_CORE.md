@@ -80,3 +80,9 @@ The adapter now uses canonical relative paths for split joins, and rejects
 any missing/nonlexical label before decoding or fitting. Four new pure
 experiment tests and three existing nested-index tests passed locally;
 GPU training remains untested.
+
+CPU sampled video check: fixed seed 17, 32 randomly selected matched proxies;
+**32/32 decoded**, 15,678 frames, all 128×128. No samples or crops saved.
+Private notebook quick-save requested after the aggregate report and decode check.
+This verifies only sampled media readability, not the missing lexical labels or
+all-video decode success. No GPU quota consumed by this audit.
