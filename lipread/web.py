@@ -19,6 +19,8 @@ TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
 def make_server(static, predictor=None, port=8765):
     """Create a loopback-only HTTP server. No CORS, clip storage or logging."""
     static = Path(static).resolve()
+    default_static = Path(__file__).resolve().parents[1] / "web"
+    local_studio = Path(__file__).resolve().with_name("studio.html")
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -52,6 +54,8 @@ def make_server(static, predictor=None, port=8765):
             if self.path not in ASSETS:
                 return self.reply(404, {"error": "Not found."})
             file = static / ASSETS[self.path]
+            if self.path in {"/", "/index.html"} and static == default_static and local_studio.is_file():
+                file = local_studio
             if not file.is_file():
                 return self.reply(404, {"error": "Studio asset missing."})
             self.send_payload(200, TYPES[file.suffix], file.read_bytes())
