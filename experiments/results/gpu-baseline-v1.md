@@ -61,3 +61,7 @@ Decoder selected by lower validation WER, then evaluated once on test (LM weight
 ### Overall notebook failure after successful GRID evaluation
 
 The notebook reported failure at 5,948.1 seconds, but only **after** the held-out GRID result printed at 5,829.4 seconds. SSR preparation then raised `ValueError: No lip proxy videos found; point --root at extracted dataset` in the extracted `proxies_dataset_v1` directory. No SSR training or metrics occurred. Do not rerun the completed GRID benchmark merely because the optional SSR stage failed. Keep existing private output private; the next experiment should reuse provenance-verified GRID data within Kaggle if available, and SSR must be investigated independently with verified license and archive layout before another training attempt. No raw clips, crops, or model weights are included in this commit.
+
+## Next active GPU experiment
+
+Baseline GRID training and held-out evaluation are complete; the overall v3 failure is isolated to SSR. The next active job is [Hush GRID regularization, version 1](https://www.kaggle.com/code/manaskottakota/hush-grid-regularization?scriptVersionId=386724316), documented in [GRID_ABLATION.md](../GRID_ABLATION.md). Monitor this job rather than retrying the finished baseline. SSR recursive indexing fix is committed separately; no SSR evaluation yet.
