@@ -36,3 +36,7 @@ one silent-speaking participant. Keep the SSR work research-only, with separate
 checkpoints and attribution, and do not distribute derived weights. The proxy metadata
 does not override the original dataset's restrictions. No third-party model code
 or pretrained weights are imported for this experiment.
+
+## Active experiment — December 22, 2026
+
+[Private Kaggle version 1](https://www.kaggle.com/code/manaskottakota/hush-grid-regularization?scriptVersionId=386724316) submitted as Save & Run All on GPU T4 x2, 26 hours free allocation remaining at selection (03:39 of 30 hours used). Notebook privacy verified before submission, only the original owner listed. The previous private GRID notebook output was attached as input at `/kaggle/input/notebooks/manaskottakota/lipread-gpu-training/lipread-training`. The run was visibly running, and logs verified checked-out original experiment revision `6bc821efaaf8274e5a635cf61b557bb821adf91b`. Baseline input verification and GPU smoke tests are still pending; failed-source output attachment availability is not yet verified inside the runtime. No duplicate training job was started. Next check this exact run before considering retries; preserve validation-only selection and no test leakage.
