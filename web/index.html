@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="LipRead — an original visual speech recognition research project.">
+<title>LipRead — Say it silently.</title>
+<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#studio">Skip to camera test</a>
+<header><div class="nav wrap"><a class="wordmark" href="#">LipRead<span>.</span></a><nav aria-label="Main navigation"><a href="#studio">Try LipRead</a><a href="#download">Download</a><a href="https://github.com/manaskottakota/lipread" target="_blank" rel="noopener">GitHub</a><button id="theme" class="theme" aria-label="Switch color theme">Dark mode</button></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow">Visual speech recognition</p><h1>Say it.<br><em>Silently.</em></h1><p class="intro">Turn silent lip movements into written words, using only your camera. An experiment in a quieter way to type.</p></div>
+<div class="hero-side"><p class="eyebrow">The idea</p><p>In a library, on a train, or anywhere you need to be quiet. Mouth a sentence, read the prediction, and copy it into whatever you're working on.</p><a class="button primary" href="#studio">Try the camera</a><p class="note">Research in progress · no microphone required</p></div>
+</section>
+<section id="studio" class="studio" aria-labelledby="studio-title">
+<div class="section-head"><div><p class="eyebrow">The test studio</p><h2 id="studio-title">Give it a sentence.</h2></div><div id="modelStatus" class="status" role="status"><span class="dot"></span>Checking model</div></div>
+<div class="studio-grid">
+<div class="camera-panel">
+<div class="panel-heading"><span>Camera</span><span id="cameraState" class="small">Off</span></div>
+<div class="viewfinder" id="viewfinder"><video id="camera" muted playsinline autoplay hidden></video><div id="cameraPlaceholder" class="camera-placeholder"><div class="focus" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><p>Your camera is off.</p><span>Enable it to see yourself here.</span></div><div id="recordTime" class="record-time" hidden>00:00</div></div>
+<div class="controls"><button id="enable" class="button primary">Enable camera</button><button id="record" class="button secondary" disabled>Record</button><button id="stop" class="button secondary" disabled>Stop camera</button></div>
+<p class="camera-note">Video only. Face the camera, with your mouth clearly visible.</p>
+</div>
+<div class="transcript-panel">
+<div class="panel-heading"><span>Transcription</span><span id="predictionLabel" class="small">Model output</span></div>
+<div class="transcript"><p id="emptyText">Your words will appear here.</p><textarea id="output" aria-label="Predicted transcript" placeholder="" readonly hidden></textarea></div>
+<div class="output-actions"><button id="copy" class="button secondary" disabled>Copy text</button><button id="clear" class="button text-button" disabled>Clear</button></div>
+<div class="notice" id="notice" role="status">Camera preview is available. A verified model has not been added to this hosted site yet.</div>
+</div>
+</div>
+<div class="instructions"><div><strong>Enable your camera.</strong><span>Only grant camera access when you're ready.</span></div><div><strong>Mouth a short sentence.</strong><span>Record up to eight seconds.</span></div><div><strong>Read and copy.</strong><span>Review the predicted text before using it.</span></div></div>
+</section>
+<section id="download" class="download"><div><p class="eyebrow">On your Mac</p><h2>Take it with you.</h2><p>Local-first inference is the goal. The research prototype is available as source code; a packaged app and verified public model will follow when ready.</p></div><div class="download-actions"><a class="button primary" href="https://github.com/manaskottakota/lipread" target="_blank" rel="noopener">Get the source code</a><a class="button secondary" href="http://localhost:8765/">Open local test studio</a><small>Local studio requires the Python server and a trusted checkpoint. No app installer has been released.</small></div></section>
+<section class="about"><h2>Built for quiet places.</h2><p>LipRead learns from lower-face video, not audio. A convolutional and recurrent neural network predicts character sequences from visual speech. It's an independent research project by Manas Kottakota; constrained benchmark results do not establish real-world silent dictation accuracy.</p></section>
+</main>
+<footer class="wrap footer"><a class="wordmark" href="#">LipRead<span>.</span></a><span>Visual speech research by Manas Kottakota</span><a href="https://github.com/manaskottakota/lipread" target="_blank" rel="noopener">Source &amp; research</a></footer>
+</body>
+</html>
