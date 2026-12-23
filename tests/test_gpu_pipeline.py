@@ -42,19 +42,19 @@ class SpeakerFallbackTests(unittest.TestCase):
         self.prepare()
         selection = json.loads((self.root / "grid-speaker-selection.json").read_text())
         self.assertEqual(selection, {"train": [1, 14], "val": [3], "test": [30], "rejected": [5]})
-        self.assertEqual(self.attempts, [1, 5, 14, 3, 30])
+        self.assertEqual(self.attempts, [3, 30, 1, 5, 14])
 
     def test_real_runtime_failure_is_not_hidden(self):
         self.failures[5] = 1
         with self.assertRaises(subprocess.CalledProcessError):
             self.prepare()
-        self.assertEqual(self.attempts, [1, 5])
+        self.assertEqual(self.attempts, [3, 30, 1, 5])
 
     def test_heldout_failure_is_fatal(self):
         self.failures[3] = 42
         with self.assertRaises(subprocess.CalledProcessError):
             self.prepare()
-        self.assertEqual(self.attempts, [1, 5, 14, 3])
+        self.assertEqual(self.attempts, [3])
 
     def test_resume_reuses_existing_prepared_speakers(self):
         self.prepare()
