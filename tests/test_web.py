@@ -19,7 +19,7 @@ def test_studio_api_and_clip_cleanup():
         conn.request("GET", "/")
         response = conn.getresponse()
         assert response.status == 200
-        assert b"LipRead" in response.read()
+        assert b"Hush" in response.read()
         conn.request("GET", "/api/status")
         response = conn.getresponse()
         assert json.loads(response.read()) == {"ready": True}

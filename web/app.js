@@ -1,8 +1,11 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const ui=Object.fromEntries(["modelStatus","camera","cameraPlaceholder","cameraState","recordTime","enable","record","stop","notice","output","emptyText","copy","clear","predictionLabel"].map(id=>[id,$(id)]));
+const ui=Object.fromEntries(["theme","modelStatus","camera","cameraPlaceholder","cameraState","recordTime","enable","record","stop","notice","output","emptyText","copy","clear","predictionLabel"].map(id=>[id,$(id)]));
 let stream=null,recorder=null,chunks=[],started=0,timer=null,ready=false,busy=false,discard=false;
 const local=location.hostname==="localhost"||location.hostname==="127.0.0.1";
+function setTheme(theme){document.documentElement.dataset.theme=theme;ui.theme.textContent=theme==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("lipread-theme",theme)}catch{}}
+let theme="light";try{theme=localStorage.getItem("lipread-theme")||"light"}catch{}setTheme(theme);
+ui.theme.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 function notice(text){ui.notice.textContent=text}
 function setModel(ok,label){ready=ok;ui.modelStatus.classList.toggle("ready",ok);ui.modelStatus.lastChild.textContent=label}
 async function checkModel(){

@@ -1,4 +1,4 @@
-# LipRead test studio
+# Hush. test studio
 
 The hosted page is a static camera preview; **no public inference model or
 installer is released yet**. Recordings are discarded, not uploaded. A future
