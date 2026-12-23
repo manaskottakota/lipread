@@ -24,13 +24,53 @@ function captureFrame(){
   if(frames.length<200)frames.push(value);
 }
 function stopFrames(){clearInterval(frameTimer);frameTimer=null}
+// Store only the owner-imported model, never camera frames or predictions.
+const forgetModel=document.createElement("button");
+forgetModel.className="button secondary";forgetModel.type="button";
+forgetModel.textContent="Forget saved model";forgetModel.hidden=true;
+$("chooseModel").after(forgetModel);
+const loaderText=loader.querySelector("p");
+loaderText.textContent="Open your private research bundle once. Hush can remember it on this browser for your next visit. Camera frames stay in this tab.";
+function modelCache(mode,method,value){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(Error("Browser storage unavailable"));return}
+    const open=indexedDB.open("hush-private-model-v1",1);
+    open.onupgradeneeded=()=>open.result.createObjectStore("models");
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const db=open.result,tx=db.transaction("models",mode),store=tx.objectStore("models");
+      const request=method==="put"?store.put(value,"grid"):store[method]("grid");
+      tx.oncomplete=()=>{db.close();resolve(request.result)};
+      tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error("Browser storage failed"))};
+    };
+  });
+}
+async function activateModel(file,save){
+  browserModel=await HushBrowser.load(file);
+  setModel(true,"Private GRID model ready");
+  if(save){
+    try{await modelCache("readwrite","put",file);forgetModel.hidden=false}
+    catch{notice("Model ready for this tab, but your browser could not save it.");return}
+  }
+  notice("Ready. Align your mouth and record a six-word GRID sentence.");
+}
 $("chooseModel").addEventListener("click",()=>picker.click());
 picker.addEventListener("change",async()=>{
   if(!picker.files.length||busy||recorder?.state==="recording")return;
-  busy=true;refresh();browserModel=null;setModel(false,"Loading private model");
-  try{browserModel=await HushBrowser.load(picker.files[0]);setModel(true,"Private GRID model ready");notice("Ready. Align your mouth and record a six-word GRID sentence.")}
+  busy=true;refresh();setModel(false,"Loading private model");browserModel=null;
+  try{await activateModel(picker.files[0],true)}
   catch(e){setModel(false,"Model unavailable");notice(e.message||"Cannot load model.")}
   finally{busy=false;picker.value="";refresh()}
+});
+forgetModel.addEventListener("click",async()=>{
+  if(busy||recorder?.state==="recording")return;
+  busy=true;refresh();
+  try{
+    await modelCache("readwrite","delete");
+    browserModel=null;forgetModel.hidden=true;
+    setModel(false,"Open private model");notice("Saved model removed from this browser.");
+  }catch{notice("Could not remove the saved model. Clear this site's browser data to remove it.")}
+  finally{busy=false;refresh()}
 });
 const groups=[["bin","lay","place","set"],["blue","green","red","white"],["at","by","in","with"],"ABCDEFGHIJKLMNOPQRSTUVXYZ".split(""),["zero","one","two","three","four","five","six","seven","eight","nine"],["again","now","please","soon"]];
 $("nextPrompt").addEventListener("click",()=>$("practiceSentence").textContent=groups.map(g=>g[Math.floor(Math.random()*g.length)]).join(" "));
@@ -43,11 +83,19 @@ ui.theme.addEventListener("click",()=>setTheme(document.documentElement.dataset.
 function notice(text){ui.notice.textContent=text}
 function setModel(ok,label){ready=ok;ui.modelStatus.classList.toggle("ready",ok);ui.modelStatus.lastChild.textContent=label}
 async function checkModel(){
-  if(!local){loader.hidden=false;setModel(false,"Open private model");notice("Select the private GRID model bundle to enable actual predictions.");return}
+  if(!local){
+    loader.hidden=false;busy=true;refresh();setModel(false,"Checking for saved model");
+    try{
+      const saved=await modelCache("readonly","get");
+      if(saved){forgetModel.hidden=false;await activateModel(saved,false);return}
+    }catch{notice("Saved model could not be loaded. Open the private bundle again.")}
+    finally{busy=false;refresh()}
+    setModel(false,"Open private model");notice("Open your private GRID model bundle once to enable real predictions.");return
+  }
   try{const r=await fetch("/api/status",{cache:"no-store"});if(!r.ok)throw Error();const data=await r.json();setModel(data.ready===true,data.ready?"Local checkpoint ready":"No checkpoint loaded");if(ready)notice("Local research checkpoint loaded. Predictions may be inaccurate.")}
   catch{setModel(false,"Model unavailable");notice("Start the local Python server with a trusted checkpoint.")}
 }
-function refresh(){const recording=recorder?.state==="recording";ui.enable.disabled=!!stream||busy;picker.disabled=busy||recording;$("chooseModel").disabled=picker.disabled;ui.stop.disabled=!stream;ui.record.disabled=!stream||busy||!window.MediaRecorder;ui.record.textContent=recording?"Finish recording":"Record";ui.cameraState.textContent=recording?"Recording":stream?"On":"Off"}
+function refresh(){const recording=recorder?.state==="recording";ui.enable.disabled=!!stream||busy;picker.disabled=busy||recording;$("chooseModel").disabled=picker.disabled;forgetModel.disabled=picker.disabled;ui.stop.disabled=!stream;ui.record.disabled=!stream||busy||!window.MediaRecorder;ui.record.textContent=recording?"Finish recording":"Record";ui.cameraState.textContent=recording?"Recording":stream?"On":"Off"}
 async function enable(){
   if(stream||busy)return;ui.enable.disabled=true;
   try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Camera access requires HTTPS or localhost.");stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:25,max:30},facingMode:"user"},audio:false});ui.camera.srcObject=stream;ui.camera.hidden=false;ui.cameraPlaceholder.hidden=true;await ui.camera.play();positionGuide();notice(ready?"Camera ready. Record a short sentence.":"Camera preview ready. Recordings remain in this tab; no model is connected.");stream.getVideoTracks().forEach(track=>track.addEventListener("ended",stopCamera))}
