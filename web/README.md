@@ -1,16 +1,13 @@
-# Hush. test studio
+# Hush. research studio
 
-The hosted website can load a **private, owner-supplied GRID browser bundle**.
-No model weights, dataset records, or user camera frames are published to Vercel
-or GitHub. The model is inferred in the browser via ONNX Runtime Web (pinned
-1.22.0, MIT), and the existing original CTC beam and train-only character LM
-decoder is ported to JavaScript. No microphone is requested. Use the model only
-for private research in accordance with dataset rights.
+The public Hush website displays a research-in-progress notice. The experimental
+camera interface is retained separately in `lipread/studio.html` for local
+development, and is not linked or loaded by the hosted landing page. Private
+model weights remain unpublished.
 
-1. In the owner's [private Kaggle output](https://www.kaggle.com/code/manaskottakota/hush-ssr7000-coverage-audit/output), download `hush-grid-private.json`.
-2. Open Hush's browser studio, choose **Open model bundle**, select the JSON.
-3. Enable camera, align the lower face in the guide and record a valid GRID
-   six-word sentence, e.g. "place red at A two please".
+The browser-bundle export described below is retained for research provenance;
+the hosted page no longer offers an importer. To test on your own Mac, use
+the local Python studio instructions below.
 
 The private JSON is the owner's baseline epoch 23 from GRID v3 (checkpoint SHA-256
 d7856aa00ea67cebd90b72f699c377e908cc9572e219029d02183489e7ff0fd3).
