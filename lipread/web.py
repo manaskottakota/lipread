@@ -7,7 +7,7 @@ import tempfile
 import threading
 
 MAX_BYTES = 12 * 1024 * 1024
-ASSETS = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/app.js": "app.js",
+ASSETS = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/browser.js": "browser.js",
           "/fonts/playfair.woff": "fonts/playfair.woff",
           "/fonts/playfair-italic.woff": "fonts/playfair-italic.woff",
           "/fonts/inter.woff": "fonts/inter.woff",
