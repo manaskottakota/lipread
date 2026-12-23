@@ -45,3 +45,38 @@ python -m lipread.ssr_core --root /private/SSR7000/proxies_dataset_v1 \
 Local pure-Python tests: projection preserves out-of-core position, CTC collapse
 handles repeated tokens, and metrics penalize missed core words. Three passed;
 full neural/GPU smoke tests pending. No metrics or accuracy claimed yet.
+
+## Actual private audit — December 22, 2026
+
+The downloaded proxy artifact has 7,941 lip MP4 files. The official split keys
+are relative paths such as `timit/timit-1043.pkl`, whereas corresponding
+proxies are `timit/timit-1043.mp4`. Matching full relative paths with the
+final extension removed gives 7,941/7,941 matches, no unmatched IDs and no
+duplicate official IDs: 7,891 official train and 50 official valid. The planned
+normalized-ID hash split yields 7,100 train, 791 validation, 50 test.
+These proxy counts differ from the original paper's 7,384/100 counts;
+do not claim equivalence of the two releases.
+
+**Blocking data issue:** all 7,891 train and all 50 valid label values are
+literal underscore placeholders, not English transcripts. There are zero
+lexically labeled utterances in the downloaded proxy artifact. Therefore the
+number of core words present in the footage is **unknown**, not zero.
+The notebook's initial stem-only join failed; the subsequent corrected join
+and aggregate placeholder check verified the actual issue. A full visual
+training run would learn invalid targets, so it was not launched.
+
+The authors' earlier public [Drive folder](https://drive.google.com/drive/folders/1DqI2WVa1S8CRIsrDQvUYbTKJVxHE_rfn)
+(reference in repository README revision f1ee73cbe1df48f0990d2deca3b22e647719f7c4)
+and original dataset archive referenced in their public [Colab](https://colab.research.google.com/drive/19Ltv3O3yuB81yoUclY5CEbGpALjiDgr1)
+both return 404 through authorized Drive access. The repository has an
+[open broken-download issue](https://github.com/supernaiter/ssr7000/issues/2).
+The published Zenodo archive is the placeholder-label proxy release, and
+the public source repository has no transcript files. Recover the genuine
+SSR7000 labels from the authors with the correct provenance, rights and
+matching keys; do not infer labels from TIMIT/WSJ file numbers or substitute
+another dataset. No restricted raw data or labels were committed.
+
+The adapter now uses canonical relative paths for split joins, and rejects
+any missing/nonlexical label before decoding or fitting. Four new pure
+experiment tests and three existing nested-index tests passed locally;
+GPU training remains untested.

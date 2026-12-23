@@ -5,33 +5,65 @@ Uses only the lip videos and text; ignores tongue ultrasound and audio.
 """
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import numpy as np
 from .text import normalize,encode
 
 SOURCE="https://doi.org/10.5281/zenodo.16934924"
 
-def parse_transcripts(path):
+def canonical_utterance(key):
+    """SSR split IDs use e.g. timit/timit-1043.pkl; proxies use .mp4."""
+    path=PurePosixPath(key)
+    if path.is_absolute() or ".." in path.parts or not path.name:
+        raise ValueError("Invalid SSR utterance identifier")
+    return str(path.with_suffix(""))
+
+
+def parse_transcripts(path, *, preserve_original=False):
+    import re
     rows={}
+    seen=set()
+    placeholders=0
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         fields=line.strip().split(maxsplit=1)
-        if len(fields)==2:
-            key,text=fields; text=normalize(text)
-            if key in rows:raise ValueError(f"Duplicate utterance {key}")
-            if text:rows[key]=text
+        if len(fields)!=2:
+            continue
+        key,text=fields
+        key=canonical_utterance(key)
+        if key in seen:
+            raise ValueError("Duplicate utterance")
+        seen.add(key)
+        if not re.search(r"[A-Za-z]", text):
+            placeholders+=1
+            continue
+        rows[key]=text if preserve_original else normalize(text)
+    if placeholders:
+        raise ValueError(f"SSR transcript file contains {placeholders} missing/nonlexical labels; obtain verified original labels before training")
+    if not rows:
+        raise ValueError("No lexical SSR transcripts")
     return rows
 
-def index_lip_videos(root):
-    """Index nested lip-only proxy directories by official utterance identifier."""
+
+def index_lip_paths(root):
+    """Match full relative paths, removing only the final extension."""
+    base=Path(root)/"proxies/lip"
     videos={}
-    for path in sorted((Path(root)/"proxies/lip").rglob("*.mp4")):
-        if not path.is_file():
-            continue
+    for path in sorted(base.rglob("*.mp4")):
+        if not path.is_file(): continue
+        key=canonical_utterance(path.relative_to(base).as_posix())
+        if key in videos: raise ValueError("Duplicate SSR lip proxy ID")
+        videos[key]=path
+    if not videos: raise ValueError("No lip proxy videos found")
+    return videos
+
+
+def index_lip_videos(root):
+    """Legacy stem index retained for callers; never use for split joins."""
+    videos={}
+    for path in index_lip_paths(root).values():
         if path.stem in videos:
             raise ValueError(f"Ambiguous lip proxy utterance ID: {path.stem}")
         videos[path.stem]=path
-    if not videos:
-        raise ValueError("No lip proxy videos found under proxies/lip")
     return videos
 
 def preprocess(*args, **kwargs):
@@ -43,7 +75,7 @@ def prepare_ssr(root,out,limit=None):
     train=parse_transcripts(root/"splits/train/text")
     heldout=parse_transcripts(root/"splits/valid/text")
     if set(train)&set(heldout):raise ValueError("Official split overlap")
-    videos=index_lip_videos(root)
+    videos=index_lip_paths(root)
     print("Lip proxy inventory:",len(videos),"matched train:",len(set(train)&videos.keys()),
           "matched official test:",len(set(heldout)&videos.keys()),flush=True)
     selections=[]

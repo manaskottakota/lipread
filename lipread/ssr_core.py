@@ -8,7 +8,7 @@ import random
 import time
 
 from .core_vocab import load_core, tokens
-from .ssr import index_lip_videos, SOURCE
+from .ssr import index_lip_paths, parse_transcripts, SOURCE
 
 CORE_SHA = "64dc55cbb9ec05900ec03d8298c86ec0ae9f886acf2c8a2c89cb2d884640a28f"
 OTHER = "<other>"
@@ -72,17 +72,15 @@ def prepare(root, out):
     from .vision import preprocess
     root, out = Path(root), Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    videos = index_lip_videos(root)
+    videos = index_lip_paths(root)
     seen = set()
     rows = []
     skipped = Counter()
     counts = Counter()
+    # Validate both transcript files before processing any clips.
+    labels = {s:parse_transcripts(root/"splits"/s/"text", preserve_original=True) for s in ("train","valid")}
     for official in ("train", "valid"):
-        for line in (root/"splits"/official/"text").read_text().splitlines():
-            fields = line.strip().split(maxsplit=1)
-            if len(fields) != 2:
-                continue
-            key, text = fields
+        for key, text in labels[official].items():
             if key in seen:
                 raise ValueError("Duplicate official utterance ID")
             seen.add(key)
