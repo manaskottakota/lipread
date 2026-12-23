@@ -9,7 +9,7 @@ from .text import encode
 from .vision import as_float, HEIGHT, WIDTH
 
 class SpeechDataset(Dataset):
-    def __init__(self, manifest, split, augment=False, weak=False):
+    def __init__(self, manifest, split, augment=False, weak=False, enhanced=False):
         manifest=Path(manifest)
         self.root=manifest.parent
         self.rows=[json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
@@ -30,6 +30,9 @@ class SpeechDataset(Dataset):
             paths.add(row["path"])
         self.rows=[r for r in self.rows if r["split"]==split]
         if not self.rows: raise ValueError(f"No {split} examples in {manifest}")
+        if enhanced and (not augment or split!="train"):
+            raise ValueError("Enhanced augmentation is training-only")
+        self.enhanced=enhanced
         self.augment=augment
         self.weak=weak
 
@@ -47,6 +50,9 @@ class SpeechDataset(Dataset):
         if self.augment:
             if random.random()<.5: a=a[:,:,::-1]
             a=np.clip(a*random.uniform(.85,1.15)+random.uniform(-.1,.1),-1,1)
+            if self.enhanced:
+                from .augment import perturb_clip
+                a=perturb_clip(a,random)
         item=(torch.from_numpy(a.copy()).unsqueeze(1),torch.tensor(y,dtype=torch.long),r["text"])
         if self.weak:
             from .alignment import weak_targets

@@ -34,8 +34,11 @@ def index_lip_videos(root):
         raise ValueError("No lip proxy videos found under proxies/lip")
     return videos
 
+def preprocess(*args, **kwargs):
+    from .vision import preprocess as process
+    return process(*args, **kwargs)
+
 def prepare_ssr(root,out,limit=None):
-    from .vision import preprocess
     root=Path(root);out=Path(out);out.mkdir(parents=True,exist_ok=True)
     train=parse_transcripts(root/"splits/train/text")
     heldout=parse_transcripts(root/"splits/valid/text")

@@ -25,8 +25,8 @@ def restore(path,device):
     model.load_state_dict(ck["state"])
     return model.to(device).eval(),ck
 
-def loader(manifest,split,batch,workers=0,weak=False):
-    return DataLoader(SpeechDataset(manifest,split,split=="train",weak),
+def loader(manifest,split,batch,workers=0,weak=False,enhanced=False):
+    return DataLoader(SpeechDataset(manifest,split,split=="train",weak,enhanced),
                       batch_size=batch,shuffle=split=="train",collate_fn=collate,num_workers=workers)
 
 def run_epoch(model, batches, device, optimizer=None, beam_size=0, weak_weight=0., lm=None, lm_weight=.15, length_bonus=0., scaler=None):
@@ -78,14 +78,24 @@ def train(args):
         model,_=restore(args.init_checkpoint,device)
     else:
         model=LipReader(args.width,args.hidden).to(device)
-    train_loader=loader(args.manifest,"train",args.batch,args.workers,weak=args.weak_weight>0)
+    augmentation=getattr(args,"augmentation","basic")
+    weight_decay=getattr(args,"weight_decay",.01)
+    lr_patience=getattr(args,"lr_patience",0)
+    train_loader=loader(args.manifest,"train",args.batch,args.workers,weak=args.weak_weight>0,enhanced=augmentation=="enhanced")
     val_loader=loader(args.manifest,"val",args.batch,args.workers)
     train_speakers={str(r["speaker"]) for r in train_loader.dataset.rows}
     val_speakers={str(r["speaker"]) for r in val_loader.dataset.rows}
     scope=train_loader.dataset.evaluation_scope
     if scope=="speaker-disjoint" and train_speakers & val_speakers: raise ValueError("Train/validation speaker overlap")
     print(f"Evaluation scope: {scope}",flush=True)
-    opt=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.01)
+    if weight_decay<0 or lr_patience<0:
+        raise ValueError("Weight decay and LR patience must be nonnegative")
+    settings={"augmentation":augmentation,"weight_decay":weight_decay,
+              "lr_patience":lr_patience,"lr":args.lr,"seed":args.seed,
+              "weak_weight":args.weak_weight}
+    opt=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=weight_decay)
+    scheduler=(torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode="min",factor=.5,
+                patience=lr_patience,min_lr=args.lr*.05) if lr_patience else None)
     amp=getattr(args,"amp",False)
     if amp and device.type!="cuda":raise ValueError("--amp requires CUDA")
     scaler=torch.amp.GradScaler("cuda") if amp else None
@@ -96,7 +106,14 @@ def train(args):
         if Path(args.resume).resolve().parent!=out.resolve() or not (out/"best.pt").exists():
             raise ValueError("Resume in the original run directory with its best.pt")
         if resume.get("manifest_sha")!=manifest_sha:raise ValueError("Resume manifest changed")
+        previous=resume.get("training_settings")
+        if previous is not None and previous!=settings:
+            raise ValueError("Resume training settings changed")
+        if previous is None and (augmentation!="basic" or lr_patience or weight_decay!=.01):
+            raise ValueError("Legacy checkpoint requires baseline training settings")
         opt.load_state_dict(resume["optimizer"])
+        if scheduler is not None:
+            scheduler.load_state_dict(resume["scheduler"])
         if scaler is not None and resume.get("scaler"):scaler.load_state_dict(resume["scaler"])
         history=resume["history"]; start_epoch=resume["epoch"]+1
         best=tuple(resume["best_score"]);stale=resume.get("stale",0)
@@ -109,14 +126,17 @@ def train(args):
         tr=run_epoch(model,train_loader,device,opt,weak_weight=args.weak_weight,scaler=scaler)
         val=run_epoch(model,val_loader,device)
         entry={"epoch":epoch,"train":tr,"val":val,"seconds":round(time.monotonic()-start,2)}
+        entry["lr"]=opt.param_groups[0]["lr"]
+        if scheduler is not None:
+            scheduler.step(val["wer"])
         history.append(entry); print(json.dumps(entry),flush=True)
         ck={"state":model.state_dict(),"config":model.config,"vocab":list(VOCAB),
-            "epoch":epoch,"validation":val,"data_kind":args.data_kind,"evaluation_scope":scope,"manifest_sha":manifest_sha}
+            "epoch":epoch,"validation":val,"data_kind":args.data_kind,"evaluation_scope":scope,"manifest_sha":manifest_sha,"training_settings":settings}
         score=(val["wer"],val["loss"])
         if score<best:
             best=score;stale=0;torch.save(ck,out/"best.pt")
         else:stale+=1
-        torch.save({**ck,"optimizer":opt.state_dict(),"history":history,"best_score":list(best),"stale":stale,"scaler":scaler.state_dict() if scaler else None},out/"last.pt")
+        torch.save({**ck,"optimizer":opt.state_dict(),"history":history,"best_score":list(best),"stale":stale,"scaler":scaler.state_dict() if scaler else None,"scheduler":scheduler.state_dict() if scheduler else None},out/"last.pt")
         (out/"history.json").write_text(json.dumps(history,indent=2)+"\n")
         if args.patience and stale>=args.patience:
             print("Early stopping after",epoch,"epochs",flush=True);break
