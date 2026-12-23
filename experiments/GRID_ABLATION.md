@@ -50,3 +50,14 @@ The live experiment logs subsequently confirmed **22 tests passed in 14.35 secon
 - [Oxford-BBC LRW](https://www.robots.ox.ac.uk/~vgg/data/lip_reading/lrw1.html) requires a data-sharing agreement and noncommercial academic use. [TCD-TIMIT](https://sigmedia.tv/datasets/tcd_timit/) offers 62 recorded speakers with phonetically rich continuous speech, but is noncommercial and requires an approved university account. Neither is approved for commercial product training by their public terms.
 - [LRS-VoxMM](https://mm.kaist.ac.kr/projects/voxmm/) is a wider-domain research candidate, but its underlying video's permissions and consent for intended downstream product use have not been established. No download or training launched.
 - SSR7000 remains suitable only for a separately tracked noncommercial research experiment, subject to original conditions. A product-oriented alternative is a new, opt-in recording corpus with an explicit consent and training/retention/release agreement, self-authored or clearly licensed prompts, participant-level and session-level splits, and recordings of actually silent as well as voiced articulation. No personal video should be collected or published without participant consent. Until lawful and sufficiently diverse data is available, public unrestricted dictation must not be advertised as verified.
+
+## Completed results — December 22, 2026
+
+Private v1 finished successfully in 2,662.4 seconds (44m 22s), all 30 epochs. Verified source revision `6bc821efaaf8274e5a635cf61b557bb821adf91b`, 22 smoke tests passed, 756,871 parameters. Verified manifest SHA-256 `dcae9a5199f29cfcda053b7a48fe9d1e277397b9f7c1e753fc41a6c9eb35133b`, initial checkpoint `d36ff2db0e2ef4f7f94b831b87a84623c795f7148e2460ea060552cfb257c19c`, language model `d81fe8b4fbdc0f14134a1be6a513d362e8f143578d9923185da894642314ab5f`. Splits: 8,869 train, 989 validation, 1,000 previously evaluated test utterances (not evaluated in this run).
+
+| Validation decoder | Baseline WER | Regularized WER | Regularized CER | Regularized exact sentence |
+|---|---:|---:|---:|---:|
+| Greedy | 23.7951% | 20.1382% | 8.5698% | 28.8170% |
+| Beam 16 + LM | 18.2002% | 15.5039% | 7.2102% | 38.7260% |
+
+Best greedy epoch: 30. LM WER decreased by 2.6963 percentage points (14.81% relative). Private output tree verified `best.pt` (3.04 MB), `last.pt`, `history.json`, `provenance.json`, `decoder-selection.json`, and both validation reports. No new test accuracy claimed; the bundled changes are not individually isolated. Per Manas's direction, stop further narrow GRID optimization and focus exclusively on SSR7000 silent articulations for the locked 500-word vocabulary. No additional datasets will be sought or used for new visual training.
