@@ -7,7 +7,6 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
-from .vision import preprocess
 from .text import normalize,encode
 
 SOURCE="https://doi.org/10.5281/zenodo.16934924"
@@ -22,13 +21,28 @@ def parse_transcripts(path):
             if text:rows[key]=text
     return rows
 
+def index_lip_videos(root):
+    """Index nested lip-only proxy directories by official utterance identifier."""
+    videos={}
+    for path in sorted((Path(root)/"proxies/lip").rglob("*.mp4")):
+        if not path.is_file():
+            continue
+        if path.stem in videos:
+            raise ValueError(f"Ambiguous lip proxy utterance ID: {path.stem}")
+        videos[path.stem]=path
+    if not videos:
+        raise ValueError("No lip proxy videos found under proxies/lip")
+    return videos
+
 def prepare_ssr(root,out,limit=None):
+    from .vision import preprocess
     root=Path(root);out=Path(out);out.mkdir(parents=True,exist_ok=True)
     train=parse_transcripts(root/"splits/train/text")
     heldout=parse_transcripts(root/"splits/valid/text")
     if set(train)&set(heldout):raise ValueError("Official split overlap")
-    videos={p.stem:p for p in (root/"proxies/lip").glob("*.mp4")}
-    if not videos:raise ValueError("No lip proxy videos found; point --root at extracted dataset")
+    videos=index_lip_videos(root)
+    print("Lip proxy inventory:",len(videos),"matched train:",len(set(train)&videos.keys()),
+          "matched official test:",len(set(heldout)&videos.keys()),flush=True)
     selections=[]
     for key,text in train.items():
         score=int(hashlib.sha256(key.encode()).hexdigest()[:8],16)%100
