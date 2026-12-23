@@ -89,6 +89,9 @@ def prepare_speakers(args, root, archives, data, manifest):
         temporary.replace(done_path)
         if args.purge_downloads:
             (archives / f"s{s}.zip").unlink(missing_ok=True)
+    # Validate both fixed evaluation speakers before spending GPU quota on training data.
+    for s in heldout:
+        prepare(s)
     for s in candidates:
         if len(selected) == len(requested):
             break
@@ -105,8 +108,6 @@ def prepare_speakers(args, root, archives, data, manifest):
         selected.append(s)
     if len(selected) != len(requested):
         raise RuntimeError(f"Only {len(selected)} usable training speakers; wanted {len(requested)}")
-    for s in heldout:
-        prepare(s)
     # Never silently mix stale crops from different experimental speaker sets.
     rows = [json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
     actual = {int(row["speaker"]) for row in rows}
@@ -165,8 +166,8 @@ def run_pipeline(args):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--root",default="gpu-output")
-    p.add_argument("--speakers",nargs="+",type=int,default=[1,2,4,6,7,8,9,10,11,12,13,14])
-    p.add_argument("--fallback-speakers", nargs="+", type=int, default=[15,16,17,18,19,20,22,23,24])
+    p.add_argument("--speakers",nargs="+",type=int,default=[1,2,4,7,8,9,16,17,24])
+    p.add_argument("--fallback-speakers", nargs="+", type=int, default=[25,26,27,28,29,31,32,33,34])
     p.add_argument("--per-speaker",type=int,default=1000)
     p.add_argument("--min-train",type=int,default=500)
     p.add_argument("--prep-workers",type=int,default=4)
