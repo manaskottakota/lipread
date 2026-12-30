@@ -37,11 +37,12 @@ def infer_file(video,checkpoint,cropped=False,lm_path=None,lm_weight=.15,length_
 def webcam(checkpoint,camera=0,max_seconds=8,lm_path=None,lm_weight=.15,length_bonus=0.,tracker="haar"):
     model=load_real(checkpoint)
     lm=CharLanguageModel.load(lm_path) if lm_path else None
+    cropper=MouthCropper(tracker)
     cap=cv2.VideoCapture(camera)
     if not cap.isOpened():
+        cropper.close()
         raise RuntimeError("Camera unavailable; check macOS camera permission")
     cap.set(cv2.CAP_PROP_FPS,FPS)
-    cropper=MouthCropper(tracker)
     recording=False
     frames=[]
     times=[]
