@@ -64,3 +64,14 @@ variant with its own unmodified calibrated crop, averaged over four clips per ce
 The exposure probe is offline only. A single brightness target may distort
 other complexions and well-lit scenes. Require paired recognition scores
 including unmodified lighting before enabling it in any application.
+
+## Paired pilot scores
+
+[Per-speaker metrics](tracking-pilot.json) use the replay implementation from
+2f0062a and manifest builder dae3024. Each tracker returned usable sequences
+for 90/90 attempts. Both produced 100% WER and 0/90 exact sentences across all
+conditions. The only CER change was on speaker 3 at original exposure,
+95.78% to 92.83%. On speaker 30 both scored 94.94% CER at original exposure
+and 95.78% at both altered exposures. No word or sentence improvement was
+observed. This pilot already had 100% validation WER, so it cannot establish
+which tracker is better for the trained Kaggle model. Keep Haar as default.
