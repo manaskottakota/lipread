@@ -2,6 +2,7 @@
 from pathlib import Path
 import cv2
 import numpy as np
+from .calibration import FaceBaseline
 
 FPS = 25
 HEIGHT, WIDTH = 48, 80
@@ -15,9 +16,10 @@ class MouthCropper:
     it must not silently replace the training-time crop on existing checkpoints.
     """
     def __init__(self, mode="haar"):
-        if mode not in {"haar", "landmark"}:
-            raise ValueError("tracker must be 'haar' or 'landmark'")
+        if mode not in {"haar", "landmark", "calibrated"}:
+            raise ValueError("tracker must be 'haar' or 'landmark' or 'calibrated'")
         self.mode = mode
+        self.baseline = FaceBaseline() if mode == "calibrated" else None
         self.box = None
         self.missed = 0
         self.frame_index = 0
@@ -38,7 +40,7 @@ class MouthCropper:
                 ) from exc
             self.mesh = mp.solutions.face_mesh.FaceMesh(
                 static_image_mode=False,
-                max_num_faces=1,
+                max_num_faces=2 if self.baseline else 1,
                 refine_landmarks=False,
                 min_detection_confidence=0.5,
                 min_tracking_confidence=0.5,
@@ -91,6 +93,15 @@ class MouthCropper:
 
     def crop(self, frame):
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
+        if self.baseline:
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB if frame.ndim == 3 else cv2.COLOR_GRAY2RGB)
+            faces = self.mesh.process(rgb).multi_face_landmarks
+            source = self.baseline.update(faces, gray.shape[1], gray.shape[0])
+            if source is None:
+                return None
+            target = np.float32([[0, 0], [WIDTH-1, 0], [0, HEIGHT-1]])
+            transform = cv2.getAffineTransform(source, target)
+            return cv2.warpAffine(gray, transform, (WIDTH, HEIGHT))
         box = self._haar_box(gray) if self.mode == "haar" else self._landmark_box(frame)
         if box is None:
             return None
