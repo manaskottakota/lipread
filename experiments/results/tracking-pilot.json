@@ -1,0 +1,215 @@
+{
+  "meta": {
+    "manifest": "e60c1413dd77dac5dbd4690ef129b9fcf48587f8bde24538a7339aac6fec87a9",
+    "best.pt": "77033bee6617ed4e7d7f7e59ace804e4a2e01d80b3bdcd498ae68e168a5c6ef7"
+  },
+  "groups": {
+    "3/original": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9282700421940928,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "3/dim": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "3/bright": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "14/original": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9367088607594937,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9367088607594937,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "14/dim": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "14/bright": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "30/original": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9493670886075949,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9493670886075949,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "30/dim": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    },
+    "30/bright": {
+      "haar": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "calibrated": {
+        "attempts": 10,
+        "status": {
+          "ok": 10
+        },
+        "wer": 1.0,
+        "cer": 0.9578059071729957,
+        "exact": 0.0,
+        "samples": 10
+      },
+      "wer_reduction_pp": 0.0
+    }
+  }
+}
