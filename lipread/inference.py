@@ -49,6 +49,8 @@ def webcam(checkpoint,camera=0,max_seconds=8,lm_path=None,lm_weight=.15,length_b
     transcript=""
     status=f"SPACE: record | C: copy | Q: quit | tracker: {tracker}"
 
+    baseline = cropper.baseline
+
     def finish():
         if len(frames)<8 or times[-1]-times[0]<.25:
             return "", "Too short / no face"
@@ -66,6 +68,16 @@ def webcam(checkpoint,camera=0,max_seconds=8,lm_path=None,lm_weight=.15,length_b
                 raise RuntimeError("Camera stopped")
             now=time.monotonic()
             crop=cropper.crop(frame)
+            if baseline and (crop is None or (recording and times and now-times[-1] > .30)):
+                if recording:
+                    recording = False
+                    frames.clear()
+                    times.clear()
+                    transcript = ""
+                    baseline.reset("Clip discarded - recalibrating")
+                status = baseline.status
+            elif baseline and not recording and not transcript:
+                status = baseline.status
             if recording and crop is not None:
                 frames.append(crop)
                 times.append(now)
@@ -83,15 +95,22 @@ def webcam(checkpoint,camera=0,max_seconds=8,lm_path=None,lm_weight=.15,length_b
             key=cv2.waitKey(1)&255
             if key in (ord("q"),27):
                 break
-            if key==32:
+            if baseline and key == ord("r"):
+                baseline.reset()
+                recording = False
+                frames.clear()
+                times.clear()
+                transcript = ""
+                continue
+            if key==32 and (not baseline or crop is not None):
                 if recording:
                     recording=False
                     transcript,status=finish()
                 else:
                     start=now
                     recording=True
-                    frames=[]
-                    times=[]
+                    frames=[crop] if baseline else []
+                    times=[now] if baseline else []
                     transcript=""
             if key==ord("c") and not recording and transcript:
                 if sys.platform=="darwin":
