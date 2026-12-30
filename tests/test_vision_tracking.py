@@ -4,13 +4,17 @@ import pytest
 from lipread.vision import MouthCropper, HEIGHT, WIDTH
 
 
-def test_haar_crop_preserves_checkpoint_shape(monkeypatch):
+class FakeFaceDetector:
+    def empty(self):
+        return False
+
+    def detectMultiScale(self, *args, **kwargs):
+        return np.asarray([[30, 20, 120, 150]])
+
+
+def test_haar_crop_preserves_checkpoint_shape():
     cropper = MouthCropper("haar")
-    monkeypatch.setattr(
-        cropper.detector,
-        "detectMultiScale",
-        lambda *args, **kwargs: np.asarray([[30, 20, 120, 150]]),
-    )
+    cropper.detector = FakeFaceDetector()
     frame = np.zeros((220, 200, 3), dtype=np.uint8)
     crop = cropper.crop(frame)
     assert crop.shape == (HEIGHT, WIDTH)
