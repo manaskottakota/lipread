@@ -62,7 +62,7 @@ def main():
     w.add_argument("--max-seconds",type=float,default=8)
     for decoder in (i,w):
         decoder.add_argument("--lm"); decoder.add_argument("--lm-weight",type=float,default=.15); decoder.add_argument("--length-bonus",type=float,default=0.)
-        decoder.add_argument("--tracker",choices=["haar","landmark"],default="haar",
+        decoder.add_argument("--tracker",choices=["haar","landmark"] + (["calibrated"] if decoder is w else []),default="haar",
                              help="landmark is experimental; existing checkpoints were trained with haar crops")
     args=p.parse_args()
     if args.command=="download-grid":
