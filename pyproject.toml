@@ -8,9 +8,13 @@ version = "0.1.0"
 description = "Video-only silent dictation research"
 requires-python = ">=3.10,<3.14"
 dependencies = ["numpy>=1.24,<3", "torch>=2.4,<3", "opencv-python>=4.10,<5"]
+
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+tracking = ["mediapipe>=0.10.14,<0.11"]
+
 [project.scripts]
 lipread = "lipread.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["lipread*"]
