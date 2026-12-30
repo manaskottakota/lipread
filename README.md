@@ -60,6 +60,26 @@ lipread webcam --checkpoint runs/grid/best.pt --tracker landmark
 
 The landmark crop is for crop/face-tracking experiments only until a checkpoint is trained and evaluated with that preprocessing. Do not compare its current predictions directly to the Haar-trained model as if it were a controlled model improvement.
 
+### Calibrate for your face (local experiment)
+
+Use Python 3.11 with the tracking extra above and your private checkpoint.
+
+```sh
+lipread webcam --checkpoint runs/grid/best.pt --tracker calibrated
+```
+
+Face the camera alone, hold still and gently close your lips for 20 consecutive
+frames. Wait for Ready, press Space to start and again to stop. Press R when
+switching users or to reset. The preview follows head movement using the eye
+corners while keeping the resting mouth scale fixed relative to the eyes.
+Tracking loss cancels the clip. This is geometry calibration only. It cannot
+identify a user or learn how they pronounce words. The thresholds are experimental.
+
+Compare against Haar with the same checkpoint and prompts in alternating order.
+Report failed captures as well as word error and sentence exact match, separately
+for silent and voiced articulation. The existing Haar checkpoint has no validated
+accuracy with these crops.
+
 Camera processing is local. No microphone is used, and webcam recordings are not saved or uploaded. Predictions remain experimental.
 
 ## Training on silent speech
