@@ -7,11 +7,11 @@ import numpy as np
 
 
 def perturb_clip(frames, rng):
-    """Apply mild clip-consistent crop, exposure, sensor noise and frame hold.
+    """Apply mild crop/exposure changes and occasional frame hold.
 
     Spatial and exposure parameters are sampled once per clip so the model does
-    not learn artificial frame-to-frame flicker. Sensor noise is frame-local,
-    approximating camera noise. The input is normalized float32 [T,H,W].
+    not learn artificial frame-to-frame flicker. The input is normalized
+    floating-point [T,H,W] data in [-1,1].
     """
     if frames.ndim != 3 or not len(frames):
         raise ValueError("Expected nonempty [time,height,width] clip")
@@ -26,22 +26,11 @@ def perturb_clip(frames, rng):
     padded = np.pad(frames, ((0, 0), (2, 2), (3, 3)), mode="edge")
     result = padded[:, 2 + dy:2 + dy + h, 3 + dx:3 + dx + w].copy()
 
-    # Webcam auto-exposure differs by room/device; keep exposure fixed within
-    # each utterance to avoid teaching the recognizer artificial flicker.
+    # Approximate per-camera / per-room exposure differences. Keep these
+    # parameters fixed for the utterance to avoid synthetic temporal flicker.
     contrast = rng.uniform(.90, 1.10)
     brightness = rng.uniform(-.06, .06)
     result = np.clip(result * contrast + brightness, -1, 1)
-
-    # Low-amplitude sensor noise is independent per frame/pixel.
-    if rng.random() < .5:
-        noise = rng.normalvariate(0, .012)
-        # A single sampled offset is not useful noise; generate independent
-        # pixel noise from the supplied RNG for reproducible unit tests.
-        noise_array = np.fromiter(
-            (rng.normalvariate(0, .012) for _ in range(result.size)),
-            dtype=np.float32, count=result.size
-        ).reshape(result.shape)
-        result = np.clip(result + noise_array, -1, 1)
 
     # Mimic brief webcam frame duplication without changing CTC timestamps.
     if t >= 8 and rng.random() < .35:
