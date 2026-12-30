@@ -62,6 +62,8 @@ def main():
     w.add_argument("--max-seconds",type=float,default=8)
     for decoder in (i,w):
         decoder.add_argument("--lm"); decoder.add_argument("--lm-weight",type=float,default=.15); decoder.add_argument("--length-bonus",type=float,default=0.)
+        decoder.add_argument("--tracker",choices=["haar","landmark"],default="haar",
+                             help="landmark is experimental; existing checkpoints were trained with haar crops")
     args=p.parse_args()
     if args.command=="download-grid":
         from .prepare import download_grid
@@ -99,9 +101,9 @@ def main():
         evaluate_words(args)
     elif args.command=="infer":
         from .inference import infer_file
-        infer_file(args.video,args.checkpoint,args.cropped,args.lm,args.lm_weight,args.length_bonus)
+        infer_file(args.video,args.checkpoint,args.cropped,args.lm,args.lm_weight,args.length_bonus,args.tracker)
     elif args.command=="webcam":
         from .inference import webcam
-        webcam(args.checkpoint,args.camera,args.max_seconds,args.lm,args.lm_weight,args.length_bonus)
+        webcam(args.checkpoint,args.camera,args.max_seconds,args.lm,args.lm_weight,args.length_bonus,args.tracker)
 
 if __name__=="__main__": main()
