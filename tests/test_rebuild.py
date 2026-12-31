@@ -22,3 +22,14 @@ class ReplayArchiveTest(unittest.TestCase):
             self.assertEqual(item["text"],"bin red at a one now")
             with self.assertRaises(ValueError):
                 prepare(root,3,2)
+
+    def test_disjoint_labels(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with ZipFile(root/"s14.zip","w") as videos, ZipFile(root/"alignments.zip","w") as labels:
+                videos.writestr("s14/a.mpg", b"sample")
+                labels.writestr("alignments/s14/b.align", "0 6000 sil")
+                labels.writestr("alignments/s3/a.align", "0 6000 sil")
+            with self.assertRaisesRegex(ValueError, "0/1 exact matches"):
+                prepare(root,14,1)
+            self.assertFalse((root/"pair-14.jsonl").exists())
