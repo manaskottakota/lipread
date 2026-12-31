@@ -30,3 +30,25 @@ Both completed 30/30. Calibration increased WER at every exposure.
 The checkpoint learned from Haar crops. A change in framing is a plausible
 cause, but this experiment does not isolate scale, centering or rotation.
 Keep the original Haar default.
+
+## Frozen exposure experiment
+
+Validation only. Reuse the same tracked sequences for both decodes. The earlier
+target of 146 (f355d23) improved pixel consistency but worsened mean Haar WER.
+The lower target is round(146 × 0.45) because simulated dim input gave the
+lowest raw validation WER. All four variants completed all 30 replays.
+Each entry is WER / CER / exact in percent.
+
+| Gain | Haar 146 | Calibrated 146 | Haar 66 | Calibrated 66 |
+|---|---|---|---|---|
+| 1 | 45 / 28.27 / 0 | 93.33 / 62.87 / 0 | 23.33 / 14.77 / 10 | 81.67 / 55.27 / 0 |
+| 0.45 | 38.33 / 26.16 / 0 | 93.33 / 64.14 / 0 | 31.67 / 16.03 / 10 | 81.67 / 56.54 / 0 |
+| 1.5 | 46.67 / 29.96 / 0 | 95 / 60.34 / 0 | 45 / 30.80 / 0 | 88.33 / 58.65 / 0 |
+
+Freeze 7f450fec193d900ce4f98f7d8ece51c20667bfcf with
+`--gain --gain-target 66` for speakers 14 and 30. Primary comparison
+is unmodified Haar versus Haar with target 66 using equal weight per lighting
+condition (validation WER 39.44% to 33.33%). Report both calibrated controls.
+Speaker 30 is a reused v3 test speaker. Speaker 14 was outside v3 training
+and was used in the earlier pilot, including estimating the brightness target.
+No tuning on these follow-up results.
