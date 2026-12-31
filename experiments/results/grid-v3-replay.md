@@ -52,3 +52,27 @@ condition (validation WER 39.44% to 33.33%). Report both calibrated controls.
 Speaker 30 is a reused v3 test speaker. Speaker 14 was outside v3 training
 and was used in the earlier pilot, including estimating the brightness target.
 No tuning on these follow-up results.
+
+## Frozen results on the reused test speaker
+
+Speaker 30 manifest SHA256 `a4f14ce74411568b2439333d6b38a958e9f1bcf9f13c9b0b2a752086edb511d2`.
+Checkpoint and LM hashes matched validation. Zero failed captures for
+each tracker across 30 paired attempts. WER / CER / exact in percent.
+
+| Input | Haar | Calibrated | Haar 66 | Calibrated 66 |
+|---|---|---|---|---|
+| Original | 33.33 / 18.99 / 10 | 43.33 / 24.05 / 0 | 40 / 24.89 / 0 | 75 / 48.95 / 0 |
+| Dim | 66.67 / 45.57 / 0 | 96.67 / 81.43 / 0 | 55 / 36.29 / 0 | 76.67 / 48.95 / 0 |
+| Bright | 36.67 / 18.57 / 10 | 48.33 / 28.27 / 0 | 51.67 / 29.11 / 0 | 51.67 / 29.96 / 0 |
+| Mean | 45.56 / 27.71 / 6.67 | 62.78 / 44.59 / 0 | 48.89 / 30.10 / 0 | 67.78 / 42.62 / 0 |
+
+The selected target increased errors from 82 to 88 per 180 repeated word
+positions. It helped dim input alone. Calibration alone increased errors to
+113. Retain unmodified Haar. No new test-set tuning or deployment.
+
+Speaker 14 was excluded before inference. In the verified archives, 0 of
+1,000 distinct video stems matched the 1,000 speaker-specific label stems.
+No cross-speaker substitution or inferred transcripts were used. The earlier
+pilot speaker 14 alignment provenance requires review. This leaves 20 unique
+voiced clips across two speakers including validation. This small repeated
+test cannot estimate unfamiliar webcam or silent speech performance.
