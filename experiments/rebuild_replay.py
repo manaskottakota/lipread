@@ -14,6 +14,12 @@ def prepare(root, speaker, count=10):
     with ZipFile(root / "alignments.zip") as labels, ZipFile(root / f"s{speaker}.zip") as archive:
         videos = sorted((Path(n).stem, n) for n in archive.namelist()
                         if n.endswith(".mpg") and Path(n).stem.isalnum())
+        available = {Path(n).stem for n in labels.namelist()
+                     if n.startswith(f"alignments/s{speaker}/") and n.endswith(".align")}
+        matched = {key for key, _ in videos} & available
+        if any(key not in matched for key, _ in videos[:6+count]):
+            raise ValueError(f"Unmatched prefix for speaker {speaker}: "
+                             f"{len(matched)}/{len(videos)} exact matches in archive")
         for key, name in videos[:6+count]:
             raw = labels.read(f"alignments/s{speaker}/{key}.align").decode()
             words = [line.split()[-1] for line in raw.splitlines() if line.strip()]
