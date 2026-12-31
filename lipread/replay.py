@@ -34,7 +34,10 @@ def replay(mode, warmup, frames):
 
 def summarize(rows, scoring):
     out = {}
-    for mode in ("haar", "calibrated"):
+    modes = ["haar", "calibrated"]
+    if "haar_gain" in rows[0]:
+        modes.extend(["haar_gain", "calibrated_gain"])
+    for mode in modes:
         reasons = [r[mode][0] for r in rows]
         counts = {k: reasons.count(k) for k in sorted(set(reasons))}
         out[mode] = {"attempts": len(rows), "status": counts}
@@ -51,7 +54,12 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--lm", type=Path)
+    parser.add_argument("--gain", action="store_true", help="Also decode fixed-gain crops")
     args = parser.parse_args()
+    if args.gain:
+        if not args.checkpoint:
+            parser.error("--gain requires --checkpoint")
+        from .exposure import stabilize_exposure
     cv2.setNumThreads(1)
     meta = {"manifest": hashlib.sha256(args.manifest.read_bytes()).hexdigest()}
     if args.checkpoint:
@@ -99,6 +107,9 @@ def main():
                 crops, status = replay(mode, neutral, clip)
                 hyp = decode(crops) if args.checkpoint and crops is not None else ""
                 row[mode] = (status, hyp)
+                if args.gain:
+                    corrected = decode(stabilize_exposure(crops)) if crops is not None else ""
+                    row[mode + "_gain"] = (status, corrected)
             groups[str(item["speaker"]), light].append(row)
     if not seen:
         raise ValueError("Empty manifest")
