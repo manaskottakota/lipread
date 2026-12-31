@@ -55,13 +55,19 @@ def main():
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--lm", type=Path)
     parser.add_argument("--gain", action="store_true", help="Also decode fixed-gain crops")
+    parser.add_argument("--gain-target", type=float, default=146.,
+                        help="Fixed clip brightness target for --gain")
     args = parser.parse_args()
+    if not 0 < args.gain_target < 255 or (not args.gain and args.gain_target != 146.):
+        parser.error("A target in (0,255) requires --gain")
     if args.gain:
         if not args.checkpoint:
             parser.error("--gain requires --checkpoint")
         from .exposure import stabilize_exposure
     cv2.setNumThreads(1)
     meta = {"manifest": hashlib.sha256(args.manifest.read_bytes()).hexdigest()}
+    if args.gain:
+        meta["gain_target"] = args.gain_target
     if args.checkpoint:
         import torch
         from .inference import load_real, CharLanguageModel, beam_decode, as_float
@@ -108,7 +114,7 @@ def main():
                 hyp = decode(crops) if args.checkpoint and crops is not None else ""
                 row[mode] = (status, hyp)
                 if args.gain:
-                    corrected = decode(stabilize_exposure(crops)) if crops is not None else ""
+                    corrected = decode(stabilize_exposure(crops, target=args.gain_target)) if crops is not None else ""
                     row[mode + "_gain"] = (status, corrected)
             groups[str(item["speaker"]), light].append(row)
     if not seen:
